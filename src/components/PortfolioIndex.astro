@@ -509,26 +509,29 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-app:not([data-toc="open"]) .pf-rail {
 		display: block;
 	}
-	.pf-panel-btn {
+	/* A quiet, borderless icon (like Notion's), set lower than the logo so
+	   the two don't read as a stacked pair of boxes. */
+	.pf-app .pf-panel-btn {
 		position: absolute;
 		z-index: 25;
-		top: 12px;
+		top: 20px;
 		left: 10px;
+		border: 0;
+		background: transparent;
 		color: var(--pf-soft);
-		background: var(--pf-panel);
+		transition:
+			background-color 0.15s,
+			color 0.15s;
 	}
-	.pf-panel-btn:hover,
-	.pf-panel-btn[aria-expanded="true"] {
+	.pf-app .pf-panel-btn:hover {
 		color: var(--pf-ink);
-	}
-	.pf-panel-btn:hover {
 		background: var(--pf-hover);
 	}
 	.pf-toc-head {
 		display: flex;
 		align-items: center;
 		min-height: 44px;
-		margin-top: -4px;
+		margin-top: 4px;
 		padding-left: 50px;
 	}
 	.pf-toc-title {
@@ -1449,10 +1452,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		.pf-rail {
 			display: none !important;
 		}
-		.pf-panel-btn {
+		.pf-app .pf-panel-btn {
 			position: fixed;
 			top: calc(4rem + 10px);
 			left: 10px;
+			background: var(--pf-panel);
 			box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
 		}
 		.pf-app[data-toc="float"] .pf-toc {
