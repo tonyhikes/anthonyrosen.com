@@ -19,6 +19,7 @@ import {
 	legacySections,
 	typeGroups,
 	typeName,
+	framableHosts,
 	type PortfolioGroupDef,
 } from "../data/portfolio-groups";
 
@@ -29,6 +30,31 @@ const host = (url?: string) => {
 	} catch {
 		return "";
 	}
+};
+
+// How a piece's link plays inside the focused view: YouTube and Instagram
+// through their embed players, and the sites in `framableHosts` as a live,
+// scrollable preview. Anything else stays a plain link.
+type Embed = { kind: "youtube" | "instagram" | "site"; src: string; title: string };
+const embedFor = (url?: string, title = ""): Embed | null => {
+	if (!url) return null;
+	let u: URL;
+	try {
+		u = new URL(url);
+	} catch {
+		return null;
+	}
+	const h = u.hostname.replace(/^www\./, "");
+	if (h === "youtube.com" || h === "m.youtube.com" || h === "youtu.be") {
+		const id = h === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+		if (id) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`, title };
+	}
+	if (h === "instagram.com") {
+		const m = u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/);
+		if (m) return { kind: "instagram", src: `https://www.instagram.com/${m[1]}/${m[2]}/embed/`, title };
+	}
+	if (framableHosts.includes(h)) return { kind: "site", src: url, title };
+	return null;
 };
 
 const assetsText = (e: PortfolioEntry) => {
@@ -64,6 +90,7 @@ type Item = {
 	thumbAlt: string;
 	assets: string;
 	media: { src: string; alt: string; group?: string }[];
+	embed: Embed | null;
 	search: string;
 };
 
@@ -89,6 +116,7 @@ const items: Item[] = portfolio.map((e) => {
 		thumbAlt: e.media?.[0]?.alt ?? "",
 		assets: assetsText(e),
 		media: e.media ?? [],
+		embed: embedFor(e.url, e.title),
 		search: [e.title, typeLabel, collection, e.client, e.hat, caption, ...(e.tags ?? [])]
 			.filter(Boolean)
 			.join(" ")
@@ -342,6 +370,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 						</button>
 						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="1" aria-label="Next piece">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round" aria-pressed="false" aria-label="Full screen" title="Full screen" data-pf-full>
+							<svg class="pf-full-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+							<svg class="pf-full-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path></svg>
 						</button>
 						<button type="button" class="pf-icon-btn pf-round" aria-label="Close" data-pf-close>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -1220,6 +1252,109 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		height: auto;
 	}
 
+	/* Full screen: the focused view fills the window */
+	.pf-full-off {
+		display: none;
+	}
+	.pf-modal[data-full="true"] .pf-full-on {
+		display: none;
+	}
+	.pf-modal[data-full="true"] .pf-full-off {
+		display: block;
+	}
+	.pf-modal[data-full="true"] {
+		padding: 0;
+	}
+	.pf-modal[data-full="true"] .pf-modal-panel {
+		max-width: none;
+		max-height: none;
+		border-radius: 0;
+	}
+	.pf-modal[data-full="true"] .pf-side {
+		background: rgb(251 250 247 / 0.8);
+	}
+	/* Lights down, like a photo viewer */
+	.pf-modal[data-full="true"] {
+		--pf-bg: #0e0f12;
+		--pf-panel: #16181c;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #2c2f35;
+		--pf-line-soft: #23262b;
+		--pf-hover: #22252a;
+		--pf-field: #4a4d55;
+		--pf-thumb: #1c1e22;
+	}
+	.pf-modal[data-full="true"]::backdrop {
+		background: #0e0f12;
+	}
+	/* Each image fits the screen, so one is in view at a time */
+	.pf-modal[data-full="true"] .pf-record-media a {
+		align-self: center;
+		max-width: 100%;
+		border: 0;
+		background: transparent;
+	}
+	.pf-modal[data-full="true"] .pf-record-media img {
+		width: auto;
+		max-width: 100%;
+		max-height: calc(100vh - 96px);
+		max-height: calc(100dvh - 96px);
+		margin: 0 auto;
+	}
+	.pf-modal[data-full="true"] .pf-modal-info {
+		padding-left: 88px;
+	}
+	.pf-modal[data-full="true"] .pf-modal-body .pf-record-media {
+		padding-right: 96px;
+		gap: 24px;
+	}
+	@media (max-width: 899px) {
+		.pf-modal[data-full="true"] .pf-modal-body .pf-record-media {
+			padding-right: 16px;
+		}
+		.pf-modal[data-full="true"] .pf-modal-info {
+			padding-left: 16px;
+		}
+	}
+
+	/* Embeds: video players and live previews of other sites */
+	.pf-embed {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.pf-embed iframe {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--pf-line-soft);
+		border-radius: 10px;
+		background: var(--pf-thumb);
+	}
+	.pf-embed[data-kind="youtube"] iframe {
+		aspect-ratio: 16 / 9;
+		border: 0;
+		background: #000;
+	}
+	.pf-embed[data-kind="instagram"] {
+		align-self: center;
+		width: min(100%, 420px);
+	}
+	.pf-embed[data-kind="instagram"] iframe {
+		height: min(760px, 78vh);
+		background: #fff;
+	}
+	.pf-embed[data-kind="site"] iframe {
+		height: min(720px, 70vh);
+		background: #fff;
+	}
+	.pf-embed figcaption {
+		font-size: 13px;
+		color: var(--pf-soft);
+	}
+
 	/* Narrower windows: no room to dock, so the contents only float */
 	@media (max-width: 1099px) {
 		.pf-app[data-toc="float"] .pf-pin,
@@ -1339,6 +1474,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		type: string;
 		assets: string;
 		media: { src: string; alt: string; group?: string }[];
+		embed: { kind: "youtube" | "instagram" | "site"; src: string; title: string } | null;
 	};
 	type ClientData = {
 		items: Record<string, ClientItem>;
@@ -1518,8 +1654,32 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				});
 			const media = q("media");
 			media.replaceChildren();
+			const embed = it.embed;
+			if (embed) {
+				const fig = el("figure") as HTMLElement;
+				fig.className = "pf-embed";
+				fig.dataset.kind = embed.kind;
+				const frame = el("iframe") as HTMLIFrameElement;
+				frame.src = embed.src;
+				frame.title =
+					embed.kind === "site" ? `Live preview: ${embed.title}` : `${embed.title} (${embed.kind === "youtube" ? "YouTube" : "Instagram"})`;
+				frame.loading = "lazy";
+				frame.referrerPolicy = "strict-origin-when-cross-origin";
+				frame.allowFullscreen = true;
+				frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write");
+				if (embed.kind === "site") {
+					frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+				}
+				fig.append(frame);
+				if (embed.kind === "site") {
+					fig.append(el("figcaption", `Live preview of ${it.host}. Scroll inside it, or open it in a new tab.`));
+				}
+				media.append(fig);
+			}
+			// A video's only image is its thumbnail, which the player already shows.
+			const images = embed && embed.kind !== "site" && it.media.length <= 1 ? [] : it.media;
 			let lastGroup: string | undefined;
-			it.media.forEach((m) => {
+			images.forEach((m) => {
 				if (m.group && m.group !== lastGroup) media.append(el("h3", m.group));
 				lastGroup = m.group;
 				const a = el("a") as HTMLAnchorElement;
@@ -1573,6 +1733,38 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (pos) pos.textContent = i >= 0 ? `${i + 1} of ${ids.length}` : "";
 		}
 
+		// Full screen: the view goes edge to edge and dark, and takes the whole
+		// screen where the browser allows it (not iPhone, which keeps the CSS
+		// version). It stays on while stepping, until turned off.
+		const fullBtn = record.querySelector<HTMLElement>("[data-pf-full]")!;
+		function syncFull(on: boolean) {
+			record.dataset.full = String(on);
+			fullBtn.setAttribute("aria-pressed", String(on));
+			const label = on ? "Exit full screen (F)" : "Full screen (F)";
+			fullBtn.setAttribute("aria-label", label);
+			fullBtn.title = label;
+		}
+		function toggleFull() {
+			const on = record.dataset.full !== "true";
+			syncFull(on);
+			if (on && record.requestFullscreen) record.requestFullscreen().catch(() => {});
+			if (!on && document.fullscreenElement === record) document.exitFullscreen().catch(() => {});
+		}
+		// The browser's own Escape leaves full screen but keeps the view open.
+		document.addEventListener("fullscreenchange", () => {
+			if (!document.fullscreenElement && record.dataset.full === "true" && record.open) syncFull(false);
+		});
+
+		// Fetch the next and previous pieces' first image so stepping feels instant.
+		function warmNeighbours() {
+			const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+			btns.forEach((b) => {
+				const n = b.dataset.target ? data.items[b.dataset.target] : undefined;
+				const m = n && n.media[0];
+				if (m && !(n.embed && n.embed.kind !== "site")) new Image().src = m.src;
+			});
+		}
+
 		let lockedScroll = "";
 		function select(id: string | null, opts: { push?: boolean; replace?: boolean } = {}) {
 			const it = id ? data.items[id] : undefined;
@@ -1584,6 +1776,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (it) {
 				fillRecord(it);
 				updateSteps(it);
+				warmNeighbours();
 				state.spy = groupIdFor(it);
 				if (!record.open) {
 					lockedScroll = document.documentElement.style.overflow;
@@ -1612,6 +1805,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		// However the view closes (button, Escape, backdrop), tidy up after it.
 		record.addEventListener("close", () => {
 			document.documentElement.style.overflow = lockedScroll;
+			if (document.fullscreenElement === record) document.exitFullscreen().catch(() => {});
+			// Drop any player so a video doesn't keep playing behind the page.
+			const mediaBox = record.querySelector<HTMLElement>("[data-pf-rec='media']");
+			if (mediaBox) mediaBox.replaceChildren();
 			if (state.sel) {
 				const id = state.sel;
 				select(null, { push: true });
@@ -1717,6 +1914,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				record.close();
 				return;
 			}
+			if (t.closest("[data-pf-full]")) {
+				toggleFull();
+				return;
+			}
 			if (t.closest("[data-pf-clear]")) {
 				input!.value = "";
 				applyFilter();
@@ -1728,15 +1929,42 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		input.addEventListener("input", applyFilter);
 
 		// Arrow keys step through pieces while the focused view is open.
-		record.addEventListener("keydown", (event) => {
+		// F toggles full screen.
+		// Listen on the document: after a deep link, focus may not be inside yet.
+		document.addEventListener("keydown", (event) => {
+			if (!record.open || event.metaKey || event.ctrlKey || event.altKey) return;
 			if (event.key === "ArrowLeft") {
 				event.preventDefault();
 				step(-1);
 			} else if (event.key === "ArrowRight") {
 				event.preventDefault();
 				step(1);
+			} else if (event.key === "f" || event.key === "F") {
+				event.preventDefault();
+				toggleFull();
 			}
 		});
+		// Swipe left or right on a touch screen to step, like a photo viewer.
+		let swipeX = 0;
+		let swipeY = 0;
+		record.addEventListener(
+			"touchstart",
+			(e) => {
+				swipeX = e.touches[0].clientX;
+				swipeY = e.touches[0].clientY;
+			},
+			{ passive: true },
+		);
+		record.addEventListener(
+			"touchend",
+			(e) => {
+				const dx = e.changedTouches[0].clientX - swipeX;
+				const dy = e.changedTouches[0].clientY - swipeY;
+				if ((e.target as Element).closest("iframe")) return;
+				if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx > 0 ? -1 : 1);
+			},
+			{ passive: true },
+		);
 		root.addEventListener("keydown", (event) => {
 			if (event.key === "Escape" && state.floating && !record.open) {
 				setFloating(false);
