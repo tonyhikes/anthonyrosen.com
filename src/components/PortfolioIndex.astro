@@ -89,7 +89,7 @@ type Item = {
 	thumbTop: boolean;
 	thumbAlt: string;
 	assets: string;
-	media: { src: string; alt: string; group?: string; kind?: string }[];
+	media: { src: string; alt: string; group?: string; kind?: string; device?: string }[];
 	embed: Embed | null;
 	search: string;
 };
@@ -1535,15 +1535,59 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		border-bottom: 1px solid var(--pf-line-soft);
 		background: var(--pf-hover);
 	}
-	.pf-capture-bar span {
+	.pf-capture-dots {
+		display: flex;
+		gap: 6px;
+	}
+	.pf-capture-dots i {
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
 		background: var(--pf-field);
 	}
+	.pf-capture-sizes {
+		display: flex;
+		padding: 2px;
+		border-radius: 8px;
+		background: var(--pf-panel);
+	}
+	.pf-capture-sizes button {
+		min-height: 26px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--pf-soft);
+		cursor: pointer;
+	}
+	.pf-capture-sizes button[aria-pressed="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-bg);
+	}
+	/* Tablet and phone pictures sit in a narrower, device-shaped window */
+	.pf-capture[data-device="tablet"] .pf-capture-view,
+	.pf-capture[data-device="mobile"] .pf-capture-view {
+		margin: 16px auto;
+		border: 10px solid #1b1d22;
+		border-radius: 24px;
+	}
+	.pf-capture[data-device="tablet"] .pf-capture-view {
+		width: min(100% - 32px, 480px);
+	}
+	.pf-capture[data-device="mobile"] .pf-capture-view {
+		width: min(100% - 32px, 300px);
+		border-radius: 32px;
+	}
+	.pf-capture[data-device="tablet"],
+	.pf-capture[data-device="mobile"] {
+		background: var(--pf-hover);
+	}
 	.pf-capture-bar b {
 		flex: 1;
-		margin: 0 40px 0 12px;
+		margin: 0 12px;
 		padding: 3px 10px;
 		border-radius: 6px;
 		background: var(--pf-panel);
@@ -1693,7 +1737,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		host: string;
 		type: string;
 		assets: string;
-		media: { src: string; alt: string; group?: string; kind?: string }[];
+		media: { src: string; alt: string; group?: string; kind?: string; device?: string }[];
 		embed: { kind: "youtube" | "instagram"; src: string; title: string } | null;
 	};
 	type ClientData = {
@@ -1971,26 +2015,51 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 			// A website's capture: a still copy in a browser frame, scrolled
 			// inside the frame. Nothing in it can be clicked.
-			const capture = it.media.find((m) => m.kind === "capture");
-			if (capture) {
+			const captures = it.media.filter((m) => m.kind === "capture");
+			if (captures.length) {
 				const fig = el("figure") as HTMLElement;
 				fig.className = "pf-capture";
 				const bar = el("div") as HTMLElement;
 				bar.className = "pf-capture-bar";
-				bar.setAttribute("aria-hidden", "true");
-				bar.append(el("span"), el("span"), el("span"), el("b", it.host || ""));
+				const dots = el("span") as HTMLElement;
+				dots.className = "pf-capture-dots";
+				dots.setAttribute("aria-hidden", "true");
+				dots.append(el("i"), el("i"), el("i"));
+				bar.append(dots, el("b", it.host || ""));
 				const view = el("div") as HTMLElement;
 				view.className = "pf-capture-view pf-scroll";
 				view.tabIndex = 0;
 				view.setAttribute("role", "img");
-				view.setAttribute("aria-label", capture.alt);
 				const shot = el("img") as HTMLImageElement;
-				shot.src = capture.src;
 				shot.alt = "";
 				shot.decoding = "async";
 				view.append(shot);
+				const show = (m: ClientItem["media"][number]) => {
+					fig.dataset.device = m.device || "desktop";
+					shot.src = m.src;
+					view.setAttribute("aria-label", m.alt);
+					view.scrollTop = 0;
+					sizes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.src === m.src)));
+				};
+				// Desktop / Tablet / Phone, when the site was captured at each size.
+				const sizes = el("div") as HTMLElement;
+				sizes.className = "pf-capture-sizes";
+				sizes.setAttribute("role", "group");
+				sizes.setAttribute("aria-label", "Screen size");
+				const names: Record<string, string> = { desktop: "Desktop", tablet: "Tablet", mobile: "Phone" };
+				if (captures.length > 1) {
+					captures.forEach((m) => {
+						const b = el("button", names[m.device || "desktop"] || "Desktop") as HTMLButtonElement;
+						b.type = "button";
+						b.dataset.src = m.src;
+						b.addEventListener("click", () => show(m));
+						sizes.append(b);
+					});
+					bar.append(sizes);
+				}
 				fig.append(bar, view);
 				media.append(fig);
+				show(captures[0]);
 			}
 			// A video's only image is its thumbnail, which the player already shows.
 			const rest = it.media.filter((m) => m.kind !== "capture");
