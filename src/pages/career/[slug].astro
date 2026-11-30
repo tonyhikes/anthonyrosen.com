@@ -31,6 +31,8 @@ interface Props {
 }
 
 const { career, next } = Astro.props;
+const role =
+	career.facts.find((fact) => fact.label === "Role")?.value ?? career.title;
 ---
 
 <Layout title={career.pageTitle} description={career.description} noindex>
@@ -45,35 +47,54 @@ const { career, next } = Astro.props;
 	<main class="career" style={`--accent: ${career.accent}`}>
 		<CareerCrumbs current={career} />
 
-		<section class="ci" aria-labelledby="career-h">
-			<div class="ci-top">
-				<div class="ci-lead">
-					<p class="career-label ci-eyebrow">{career.label}</p>
-					<h1 id="career-h">{career.title}</h1>
-					<p class="ci-intro">{career.intro}</p>
-				</div>
-				<dl class="ci-facts">
-					{
-						career.facts.map((fact) => (
+		{
+			career.resume ? (
+				<section class="ci cr" aria-labelledby="career-h">
+					<h1 id="career-h">{role}</h1>
+					<p class="cr-company">
+						<strong>{career.resume.company}</strong>
+						{career.resume.product && <> · {career.resume.product}</>}
+					</p>
+					<p class="cr-summary">{career.resume.summary}</p>
+					<dl class="ci-facts cr-meta">
+						{career.resume.meta.map((fact) => (
 							<div>
 								<dt class="career-label">{fact.label}</dt>
 								<dd>{fact.value}</dd>
 							</div>
-						))
-					}
-				</dl>
-			</div>
-			<figure class="ci-featured">
-				<img
-					src={career.featured.src}
-					alt={career.featured.alt}
-					style={`object-position: ${career.featured.position ?? "center"}`}
-					decoding="async"
-					fetchpriority="high"
-				/>
-			</figure>
-			<p class="ci-figcap">{career.featured.caption}</p>
-		</section>
+						))}
+					</dl>
+				</section>
+			) : (
+				<section class="ci" aria-labelledby="career-h">
+					<div class="ci-top">
+						<div class="ci-lead">
+							<p class="career-label ci-eyebrow">{career.label}</p>
+							<h1 id="career-h">{career.title}</h1>
+							<p class="ci-intro">{career.intro}</p>
+						</div>
+						<dl class="ci-facts">
+							{career.facts.map((fact) => (
+								<div>
+									<dt class="career-label">{fact.label}</dt>
+									<dd>{fact.value}</dd>
+								</div>
+							))}
+						</dl>
+					</div>
+					<figure class="ci-featured">
+						<img
+							src={career.featured.src}
+							alt={career.featured.alt}
+							style={`object-position: ${career.featured.position ?? "center"}`}
+							decoding="async"
+							fetchpriority="high"
+						/>
+					</figure>
+					<p class="ci-figcap">{career.featured.caption}</p>
+				</section>
+			)
+		}
 
 		<CareerHats
 			title={career.hatsTitle}
@@ -256,6 +277,35 @@ const { career, next } = Astro.props;
 		margin: 12px 4px 0;
 		font-size: 14px;
 		color: var(--soft);
+	}
+
+	/* ---- resume-style header ---- */
+	.cr {
+		padding-bottom: 56px;
+	}
+
+	.cr-company {
+		margin: 18px 0 0;
+		font-size: 22px;
+		color: var(--muted);
+	}
+
+	.cr-company strong {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.cr-summary {
+		margin: 14px 0 0;
+		max-width: 720px;
+		font-size: 18px;
+		color: var(--muted);
+	}
+
+	.cr-meta {
+		margin-top: 32px;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+		gap: 14px 32px;
 	}
 
 	/* ---- portfolio banner ---- */

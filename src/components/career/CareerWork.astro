@@ -36,14 +36,19 @@ const typeLabel = (type: string) => TYPE_LABEL[type] ?? type;
 
 const byId = new Map(portfolio.map((entry) => [entry.id, entry]));
 const pieces = (ids: string[]) =>
-	ids.map((id) => byId.get(id)).filter((entry): entry is PortfolioEntry => Boolean(entry));
+	ids
+		.map((id) => byId.get(id))
+		.filter((entry): entry is PortfolioEntry => Boolean(entry));
 
 /** "Video: Founder story video campaign" reads as "Founder story video campaign" */
-const shortTitle = (entry: PortfolioEntry) => entry.title.replace(/^[A-Z][\w ]*:\s+/, "");
+const shortTitle = (entry: PortfolioEntry) =>
+	entry.title.replace(/^[A-Z][\w ]*:\s+/, "");
 const thumb = (entry: PortfolioEntry) => entry.media?.[0];
 const isCapture = (entry: PortfolioEntry) => thumb(entry)?.kind === "capture";
 // every hat's case studies, and every piece once, in hat order
-const cases = career.hats.flatMap((hat) => hat.cases.map((item) => ({ hat, item })));
+const cases = career.hats.flatMap((hat) =>
+	hat.cases.map((item) => ({ hat, item }))
+);
 const items = pieces([...new Set(career.hats.flatMap((hat) => hat.gallery))]);
 const types = [...new Set(items.map((entry) => entry.type))];
 
@@ -59,16 +64,68 @@ const note = (entry: PortfolioEntry) => {
 
 {
 	part === "outcomes" &&
-		career.hats.map((hat, index) => (
-			<div class="cw-outcomes" data-hat-copy={hat.key} data-swap hidden={index !== 0}>
-				<h4 class="career-label">Outcomes</h4>
-				<ul>
-					{hat.outcomes.map((line) => (
-						<li>{line}</li>
-					))}
-				</ul>
-			</div>
-		))
+		career.hats.map((hat, index) =>
+			hat.story ? (
+				<div
+					class="cw-story"
+					data-hat-copy={hat.key}
+					data-swap
+					hidden={index !== 0}
+					style={`--story-ink: ${hat.ink}; --story-deep: ${hat.deep}`}
+				>
+					<div class="cw-story-card">
+						<p class="cw-story-h">
+							<span class="cw-ink">{hat.story.headline.lead}</span>{" "}
+							{hat.story.headline.text}
+						</p>
+						<ol class="cw-story-parts">
+							<li>
+								<h4 class="career-label">Why it mattered</h4>
+								<p>{hat.story.problem}</p>
+							</li>
+							<li>
+								<h4 class="career-label">What I actually did</h4>
+								<p>{hat.story.move}</p>
+							</li>
+							<li>
+								<h4 class="career-label cw-ink">What it got us</h4>
+								<p class="cw-proof">{hat.story.proof}</p>
+							</li>
+						</ol>
+					</div>
+					{hat.list && (
+						<div class="cw-list">
+							<h4 class="cw-list-h">
+								<span class="cw-ink">{hat.list.word}</span>
+								{` ${hat.list.rest}`}
+							</h4>
+							<ul class="cw-list-rows">
+								{hat.list.items.map((item) => (
+									<li>
+										<span class="cw-list-t">{item.title}</span>
+										<span class="cw-list-s">{item.sub}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+				</div>
+			) : (
+				<div
+					class="cw-outcomes"
+					data-hat-copy={hat.key}
+					data-swap
+					hidden={index !== 0}
+				>
+					<h4 class="career-label">Outcomes</h4>
+					<ul>
+						{hat.outcomes.map((line) => (
+							<li>{line}</li>
+						))}
+					</ul>
+				</div>
+			)
+		)
 }
 
 {
@@ -81,7 +138,10 @@ const note = (entry: PortfolioEntry) => {
 				<p class="cw-lede">How the biggest pieces of this job came together.</p>
 				<ul class="cw-case-list" data-count={cases.length}>
 					{cases.map(({ hat, item }) => (
-						<li data-hat style={`--hat-ink: ${hat.ink}; --hat-tint: ${hat.tint}; --hat-deep: ${hat.deep}`}>
+						<li
+							data-hat
+							style={`--hat-ink: ${hat.ink}; --hat-tint: ${hat.tint}; --hat-deep: ${hat.deep}`}
+						>
 							<details class="cw-case">
 								<summary>
 									<span class="cw-stat" aria-hidden="true">
@@ -127,7 +187,9 @@ const note = (entry: PortfolioEntry) => {
 
 			<section class="cw-gallery" aria-labelledby="gallery-h" data-gallery>
 				<div class="cw-gallery-head">
-					<h2 id="gallery-h" class="cw-h">Work {career.at}</h2>
+					<h2 id="gallery-h" class="cw-h">
+						Work {career.at}
+					</h2>
 					{types.length > 1 && (
 						<div class="cw-filters" role="group" aria-label="Filter the work">
 							<button type="button" aria-pressed="true" data-filter="all">
@@ -147,14 +209,24 @@ const note = (entry: PortfolioEntry) => {
 						return (
 							<li data-type={entry.type}>
 								<a class="cw-piece" href={`/#portfolio/${entry.id}`}>
-									<span class="cw-thumb" data-capture={isCapture(entry) ? "" : undefined}>
+									<span
+										class="cw-thumb"
+										data-capture={isCapture(entry) ? "" : undefined}
+									>
 										{image ? (
-											<img src={image.src} alt="" loading="lazy" decoding="async" />
+											<img
+												src={image.src}
+												alt=""
+												loading="lazy"
+												decoding="async"
+											/>
 										) : (
 											<span class="cw-thumb-text">{typeLabel(entry.type)}</span>
 										)}
 									</span>
-									<span class="career-label cw-tag">{typeLabel(entry.type)}</span>
+									<span class="career-label cw-tag">
+										{typeLabel(entry.type)}
+									</span>
 									<span class="cw-piece-title">{shortTitle(entry)}</span>
 									<span class="cw-piece-note">{note(entry)}</span>
 								</a>
@@ -170,12 +242,18 @@ const note = (entry: PortfolioEntry) => {
 <script>
 	// gallery filters: show one type of piece, or all of them
 	document.querySelectorAll("[data-gallery]").forEach((gallery) => {
-		const buttons = Array.from(gallery.querySelectorAll("button[data-filter]")) as HTMLButtonElement[];
-		const items = Array.from(gallery.querySelectorAll("[data-type]")) as HTMLElement[];
+		const buttons = Array.from(
+			gallery.querySelectorAll("button[data-filter]")
+		) as HTMLButtonElement[];
+		const items = Array.from(
+			gallery.querySelectorAll("[data-type]")
+		) as HTMLElement[];
 		buttons.forEach((button) =>
 			button.addEventListener("click", () => {
 				const filter = button.dataset.filter;
-				buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+				buttons.forEach((other) =>
+					other.setAttribute("aria-pressed", String(other === button))
+				);
 				items.forEach((item) => {
 					item.hidden = filter !== "all" && item.dataset.type !== filter;
 				});
@@ -185,7 +263,8 @@ const note = (entry: PortfolioEntry) => {
 </script>
 
 <style>
-	.cw-outcomes[hidden] {
+	.cw-outcomes[hidden],
+	.cw-story[hidden] {
 		display: none;
 	}
 
@@ -240,6 +319,110 @@ const note = (entry: PortfolioEntry) => {
 	.cw-outcomes li {
 		padding: 14px 0;
 		border-bottom: 1px solid var(--rule);
+	}
+
+	/* ---- the hat's story: a white card, then more of what I did ---- */
+	.cw-story {
+		--cw-ink: var(--story-ink);
+		padding-top: 24px;
+	}
+
+	:global(.dark) .cw-story {
+		--cw-ink: var(--story-deep);
+	}
+
+	.cw-ink {
+		color: var(--cw-ink);
+	}
+
+	.cw-story-card {
+		padding: clamp(24px, 3.4vw, 40px) clamp(22px, 4vw, 48px);
+		border-radius: 28px;
+		background: var(--card);
+		border: 1px solid var(--rule);
+	}
+
+	.cw-story-h {
+		margin: 0;
+		max-width: 1000px;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(26px, 3vw, 40px);
+		line-height: 1.2;
+	}
+
+	.cw-story-parts {
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+		gap: 20px 28px;
+	}
+
+	.cw-story-parts li {
+		padding-top: 14px;
+		border-top: 3px solid var(--rule);
+	}
+
+	.cw-story-parts li:last-child {
+		border-top-color: var(--cw-ink);
+	}
+
+	.cw-story-parts .career-label {
+		color: var(--soft);
+	}
+
+	.cw-story-parts .cw-ink {
+		color: var(--cw-ink);
+	}
+
+	.cw-story-parts p {
+		margin: 8px 0 0;
+	}
+
+	.cw-proof {
+		font-weight: 600;
+	}
+
+	.cw-list {
+		margin-top: 48px;
+	}
+
+	.cw-list-h {
+		margin: 0 0 16px;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(24px, 2.4vw, 30px);
+		line-height: 1.2;
+	}
+
+	.cw-list-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--ink);
+	}
+
+	.cw-list-rows li {
+		padding: 14px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.cw-list-t {
+		display: block;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 21px;
+		line-height: 1.25;
+	}
+
+	.cw-list-s {
+		display: block;
+		margin-top: 3px;
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--muted);
 	}
 
 	/* ---- case studies ---- */

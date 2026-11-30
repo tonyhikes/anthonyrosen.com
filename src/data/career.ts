@@ -37,6 +37,23 @@ export type CareerHat = {
 	did: string[];
 	result: string;
 	outcomes: string[];
+	/**
+	 * The hat's lead line told as a short story, shown in the white card under
+	 * the hat panel. Hats without one show `outcomes` there instead.
+	 */
+	story?: {
+		/** `lead` is set in the hat's color */
+		headline: { lead: string; text: string };
+		problem: string;
+		move: string;
+		proof: string;
+	};
+	/** more of what I did in this hat, under a homepage-style heading */
+	list?: {
+		word: string;
+		rest: string;
+		items: { title: string; sub: string }[];
+	};
 	cases: CareerCase[];
 	/** portfolio entry ids, in order */
 	gallery: string[];
@@ -62,6 +79,17 @@ export type Career = {
 	title: string;
 	intro: string;
 	facts: { label: string; value: string }[];
+	/**
+	 * A resume-style header (the job title, the company and quiet metadata)
+	 * in place of the label, title, intro and featured image. The job title
+	 * is the "Role" fact.
+	 */
+	resume?: {
+		company: string;
+		product?: string;
+		summary: string;
+		meta: { label: string; value: string }[];
+	};
 	featured: { src: string; alt: string; caption: string; position?: string };
 	hatsTitle: string;
 	hatsLine: string;
@@ -95,9 +123,27 @@ const bivy: Career = {
 	facts: [
 		{ label: "Role", value: "Product & Marketing Manager" },
 		{ label: "Dates", value: "July 2021 – February 2025" },
-		{ label: "Worked with", value: "Engineering, Sales, Marketing, Customer Service" },
+		{
+			label: "Worked with",
+			value: "Engineering, Sales, Marketing, Customer Service",
+		},
 		{ label: "Tools", value: "WooCommerce, Google Ads, GA4, Trello" },
 	],
+	resume: {
+		company: "ACR Electronics, Inc.",
+		product: "Bivy satellite messenger",
+		summary:
+			"I helped take a satellite messenger from certification to customers, then ran the marketing that sold it.",
+		meta: [
+			{ label: "Dates", value: "July 2021 – February 2025" },
+			{ label: "Promoted", value: "From Product Coordinator, November 2023" },
+			{
+				label: "Location",
+				value: "Salt Lake City, UT (mostly hybrid, some remote)",
+			},
+			{ label: "Headquarters", value: "Fort Lauderdale, FL" },
+		],
+	},
 	featured: {
 		src: "/portfolio-media/captures/bivy-marketing-site.jpg",
 		alt: "The Bivy website's home page",
@@ -133,11 +179,46 @@ const bivy: Career = {
 				"One product story, carried across the website, packaging, manuals and sales materials.",
 				"Support questions fed back into FAQs, tutorials and the product team's list.",
 			],
+			story: {
+				headline: {
+					lead: "Coordinated",
+					text: "FCC and ISED certification for launch in the U.S. and Canada.",
+				},
+				problem:
+					"Bivy sends messages by satellite. It couldn’t be sold in the U.S. or Canada until it cleared FCC and ISED certification.",
+				move: "I kept Engineering, the manufacturer and the testing partners on one schedule, and kept the documents, labels and product materials in step with each requirement.",
+				proof: "Bivy was ready to launch in both countries.",
+			},
+			list: {
+				word: "Products",
+				rest: "ready for a global launch.",
+				items: [
+					{
+						title: "One launch story for every team",
+						sub: "Turned what the product could do into launch messaging, web content, packaging and sales materials, so Engineering, Sales, Marketing and Customer Service told the same story.",
+					},
+					{
+						title: "A value story for two audiences",
+						sub: "Off-grid messaging, location, group coordination and worker safety, written for consumers and enterprise buyers.",
+					},
+					{
+						title: "Support questions, answered once",
+						sub: "Turned recurring questions into FAQs, tutorials, manuals, web content and onboarding guides.",
+					},
+					{
+						title: "Two product websites",
+						sub: "Managed content and page updates for bivystick.com and acrartex.com.",
+					},
+				],
+			},
 			cases: [
 				{
 					title: "From certification to launch",
 					line: "A radio device can't go on sale until regulators sign off.",
-					stat: { value: "FCC + ISED", label: "certification for two countries" },
+					stat: {
+						value: "FCC + ISED",
+						label: "certification for two countries",
+					},
 					situation:
 						"Bivy sends messages by satellite, so it couldn't be sold in the U.S. or Canada until it cleared FCC and ISED certification.",
 					did: [
@@ -163,7 +244,11 @@ const bivy: Career = {
 						"The bundle became the lead message on the Bivy homepage and ACR's main retail sales strategy.",
 				},
 			],
-			gallery: ["product-explainer-video", "3d-product-visualization", "tutorial-video"],
+			gallery: [
+				"product-explainer-video",
+				"3d-product-visualization",
+				"tutorial-video",
+			],
 			...COLORS.product,
 		},
 		{
@@ -184,6 +269,38 @@ const bivy: Career = {
 				"Sales back to plan within three months.",
 				"Amazon added as a sales channel, with listings and advertising I managed.",
 			],
+			story: {
+				headline: {
+					lead: "Cut",
+					text: "agency spend 30–40% on a ~$250K budget while keeping return on ad spend at 4.5x or better.",
+				},
+				problem:
+					"Sales had slipped behind plan, and some of the work we paid agencies for wasn’t earning its keep.",
+				move: "I measured every agency against our sales goals, brought the underperforming work in-house, and kept paid search, Amazon and email running while it moved.",
+				proof: "Sales were back to plan within three months.",
+			},
+			list: {
+				word: "Marketing",
+				rest: "that drives growth.",
+				items: [
+					{
+						title: "A yearly budget, managed end to end",
+						sub: "Balanced paid media, production, vendors and channels, using results to decide where the money went.",
+					},
+					{
+						title: "Bivy on Amazon, too",
+						sub: "Built Amazon listings and ran Amazon ads alongside our own store, with one product story across both.",
+					},
+					{
+						title: "Email from first look to renewal",
+						sub: "Wrote and coordinated email for acquisition, product education, onboarding, retention and launches.",
+					},
+					{
+						title: "Video that explains",
+						sub: "Produced tutorial and commercial videos that made a technical product easy to understand.",
+					},
+				],
+			},
 			cases: [
 				{
 					title: "Doing more with a $250K budget",
@@ -230,11 +347,46 @@ const bivy: Career = {
 				"The online store moved from BigCommerce to WooCommerce.",
 				"Launches for hardware, the app and subscriptions, coordinated across every channel.",
 			],
+			story: {
+				headline: {
+					lead: "Ran",
+					text: "daily stand-ups and weekly sprints across Engineering, Sales, Marketing and Customer Service.",
+				},
+				problem:
+					"Hardware, the app and subscriptions all shipped through the same small teams, and work kept risking falling between them.",
+				move: "I set one rhythm: a short stand-up every day, a sprint every week, and Trello boards that showed owners, blockers and next steps.",
+				proof: "Every team worked from the same plan, launch to launch.",
+			},
+			list: {
+				word: "Projects",
+				rest: "that get the details right.",
+				items: [
+					{
+						title: "Launches across the whole product",
+						sub: "Coordinated go-to-market work for Bivy’s hardware, software, app and subscriptions.",
+					},
+					{
+						title: "A new online store",
+						sub: "Managed the move from BigCommerce to WooCommerce, from catalog and content through testing and launch.",
+					},
+					{
+						title: "One view of everything in flight",
+						sub: "Set up intake, priorities and approvals for digital, product, campaign and support work.",
+					},
+					{
+						title: "A bridge between teams",
+						sub: "Linked Engineering, Customer Service, Sales, Marketing, manufacturing and outside partners, so nothing fell between them.",
+					},
+				],
+			},
 			cases: [
 				{
 					title: "Moving the store to WooCommerce",
 					line: "A new home for the storefront, without losing the store.",
-					stat: { value: "1", label: "storefront, moved to a more flexible platform" },
+					stat: {
+						value: "1",
+						label: "storefront, moved to a more flexible platform",
+					},
 					situation:
 						"Bivy sold online through BigCommerce, and the business needed a more flexible platform for a connected product.",
 					did: [
@@ -266,6 +418,38 @@ const bivy: Career = {
 				"Customer-facing work lined up with what was actually in stock.",
 				"Pitch decks, feature sheets and training for Sales and partners.",
 			],
+			story: {
+				headline: {
+					lead: "Hired",
+					text: "and onboarded a web and server developer, bringing site and store work in-house.",
+				},
+				problem:
+					"The website and store needed steady technical help, and the team didn’t have it.",
+				move: "I made the case for the role, hired and onboarded the developer, and built the job into our website and commerce workflow.",
+				proof: "The team could maintain and ship its own web work.",
+			},
+			list: {
+				word: "Operations",
+				rest: "that scale for less.",
+				items: [
+					{
+						title: "Launches that matched the stock",
+						sub: "Tracked inventory with manufacturing, quality, Sales, Marketing and fulfillment, so customer-facing work matched what we had.",
+					},
+					{
+						title: "Everything Sales needed",
+						sub: "Pitch decks, presentations, feature sheets, brochures, comparisons, manuals, tutorials and training.",
+					},
+					{
+						title: "A smoother life after purchase",
+						sub: "Improved returns, retention, onboarding and customer education using the issues support heard most.",
+					},
+					{
+						title: "The office, too",
+						sub: "Ran the office and day-to-day operations alongside product and marketing.",
+					},
+				],
+			},
 			cases: [
 				{
 					title: "Bringing web work in-house",
@@ -301,7 +485,10 @@ const kepro: Career = {
 	facts: [
 		{ label: "Role", value: "Proposal & Marketing Coordinator (contract)" },
 		{ label: "Dates", value: "April 2019 – June 2021" },
-		{ label: "Worked with", value: "Subject-matter experts, writers, design, reviewers" },
+		{
+			label: "Worked with",
+			value: "Subject-matter experts, writers, design, reviewers",
+		},
 		{ label: "Tools", value: "InDesign, Word, PowerPoint" },
 	],
 	featured: {
@@ -311,7 +498,8 @@ const kepro: Career = {
 		position: "center",
 	},
 	hatsTitle: "The hats I wore",
-	hatsLine: "Two hats, the same discipline: get it right, and get it in on time.",
+	hatsLine:
+		"Two hats, the same discipline: get it right, and get it in on time.",
 	at: "at Kepro",
 	banner: {
 		title: "Every Kepro piece is in the portfolio.",
@@ -332,7 +520,8 @@ const kepro: Career = {
 				"Coordinated subject-matter experts, design, reviews and approvals against fixed deadlines.",
 				"Built templates, timelines and a content library with version control.",
 			],
-			result: "Reusable templates and the content library cut turnaround 30–40%.",
+			result:
+				"Reusable templates and the content library cut turnaround 30–40%.",
 			outcomes: [
 				"Production directed for 30+ healthcare proposals.",
 				"Turnaround cut 30–40% with templates and a shared content library.",
@@ -350,7 +539,8 @@ const kepro: Career = {
 						"Kept a central content library with version control, drawing on the RFP content database.",
 						"Ran each proposal's experts, writing, design and approvals to its due date.",
 					],
-					result: "Turnaround fell 30–40%, with less rework from one proposal to the next.",
+					result:
+						"Turnaround fell 30–40%, with less rework from one proposal to the next.",
 				},
 			],
 			gallery: [
@@ -378,7 +568,8 @@ const kepro: Career = {
 				"Coordinated localized print and digital materials in 25 languages across 88 countries.",
 				"Kept every translation tied to the approved source.",
 			],
-			result: "One campaign reached 88 countries in 25 languages, all from the same approved source.",
+			result:
+				"One campaign reached 88 countries in 25 languages, all from the same approved source.",
 			outcomes: [
 				"Campaign materials in 25 languages across 88 countries.",
 				"Annual reports, decks and fact sheets in a consistent, repeatable format.",
@@ -427,7 +618,10 @@ const aaas: Career = {
 	facts: [
 		{ label: "Role", value: "Senior Content Specialist" },
 		{ label: "Dates", value: "July 2008 – August 2018" },
-		{ label: "Worked with", value: "Editorial, design, development, an outside vendor" },
+		{
+			label: "Worked with",
+			value: "Editorial, design, development, an outside vendor",
+		},
 		{ label: "Tools", value: "InDesign, XML" },
 	],
 	featured: {
@@ -458,7 +652,8 @@ const aaas: Career = {
 				"Introduced shared schedules and production tracking across four departments.",
 				"Checked layouts against house style and clearance rules before release.",
 			],
-			result: "Shared schedules ended publication delays and made it clear who owned each step.",
+			result:
+				"Shared schedules ended publication delays and made it clear who owned each step.",
 			outcomes: [
 				"A weekly digital issue, on time, for ten years.",
 				"Publication delays eliminated with shared schedules and tracking.",
@@ -476,7 +671,8 @@ const aaas: Career = {
 						"Made each step's owner and next step visible to all four departments.",
 						"Ran style and clearance checks before each release.",
 					],
-					result: "Publication delays stopped, and everyone could see who owned what.",
+					result:
+						"Publication delays stopped, and everyone could see who owned what.",
 				},
 			],
 			gallery: [
@@ -520,7 +716,11 @@ const aaas: Career = {
 					result: "Four journals launched on the modernized workflow.",
 				},
 			],
-			gallery: ["science-weekly-journals", "science-publishing-workflow", "science-feature-spreads"],
+			gallery: [
+				"science-weekly-journals",
+				"science-publishing-workflow",
+				"science-feature-spreads",
+			],
 			...COLORS.projects,
 		},
 		{
@@ -555,7 +755,11 @@ const aaas: Career = {
 					result: "The app launched to more than 30,000 readers.",
 				},
 			],
-			gallery: ["science-magazine-app", "science-magazine-cover", "science-feature-spreads"],
+			gallery: [
+				"science-magazine-app",
+				"science-magazine-cover",
+				"science-feature-spreads",
+			],
 			...COLORS.marketing,
 		},
 	],
