@@ -1559,11 +1559,14 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		margin: 0;
 		border: 1px solid var(--pf-line);
 		border-radius: 12px;
-		overflow: hidden;
+		overflow: clip; /* not hidden: keeps the bar sticky */
 		background: var(--pf-panel);
 		box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
 	}
 	.pf-capture-bar {
+		position: sticky;
+		top: 0;
+		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -1636,10 +1639,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/* Full height, so the focused view's own scroll is the only one */
 	.pf-capture-view {
-		height: min(760px, calc(100vh - 210px));
 		background: #fff;
-		overscroll-behavior: contain;
+		overflow: hidden;
 	}
 	.pf-capture-view img {
 		display: block;
@@ -2091,8 +2094,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				fig.append(frame);
 				media.append(fig);
 			}
-			// A website's capture: a still copy in a browser frame, scrolled
-			// inside the frame. Nothing in it can be clicked.
+			// A website's capture: a still copy in a browser frame at full
+			// height, scrolled with the rest of the view. Nothing in it can be clicked.
 			const captures = it.media.filter((m) => m.kind === "capture");
 			if (captures.length) {
 				const fig = el("figure") as HTMLElement;
@@ -2105,8 +2108,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				dots.append(el("i"), el("i"), el("i"));
 				bar.append(dots, el("b", it.host || ""));
 				const view = el("div") as HTMLElement;
-				view.className = "pf-capture-view pf-scroll";
-				view.tabIndex = 0;
+				view.className = "pf-capture-view";
 				view.setAttribute("role", "img");
 				const shot = el("img") as HTMLImageElement;
 				shot.alt = "";
@@ -2116,7 +2118,12 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 					fig.dataset.device = m.device || "desktop";
 					shot.src = m.src;
 					view.setAttribute("aria-label", m.alt);
-					view.scrollTop = 0;
+					// Switching size from far down: go back to the top of the picture.
+					const body = fig.closest(".pf-modal-body");
+					if (body) {
+						const gap = fig.getBoundingClientRect().top - body.getBoundingClientRect().top;
+						if (gap < 0) body.scrollTop += gap - 12;
+					}
 					sizes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.src === m.src)));
 				};
 				// Desktop / Tablet / Phone, when the site was captured at each size.
