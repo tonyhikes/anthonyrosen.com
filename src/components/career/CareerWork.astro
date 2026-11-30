@@ -248,10 +248,12 @@ const note = (entry: PortfolioEntry) => {
 		display: none;
 	}
 
+	/* inset like the green panel's contents (page gutter + panel padding),
+	   so everything below lines up with the story columns */
 	.cw-static {
 		max-width: 1240px;
 		margin: 0 auto;
-		padding: 0 32px;
+		padding: 0 74px;
 	}
 
 	/* each case study carries its hat's colors */
@@ -690,6 +692,10 @@ const note = (entry: PortfolioEntry) => {
 	}
 
 	@media (max-width: 640px) {
+		.cw-static {
+			padding: 0 44px;
+		}
+
 		.cw-h {
 			font-size: 30px;
 		}

@@ -562,28 +562,21 @@ const icons: Record<string, string> = {
 		line-height: 1.5;
 	}
 
+	/* all three columns wear the hat's color (Tony, 2026-11-30) */
 	.ch-parts li {
 		padding-top: 12px;
-		border-top: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
-	}
-
-	.ch-parts li:last-child {
-		border-top-color: var(--hat-word);
+		border-top: 2px solid var(--hat-word);
 	}
 
 	.ch-parts .career-label {
 		font-size: 11px;
 		letter-spacing: 0.1em;
-		color: var(--soft);
-	}
-
-	.ch-parts li:last-child .career-label {
 		color: var(--hat-word);
 	}
 
 	.ch-parts p {
 		margin: 6px 0 0;
-		color: var(--muted);
+		color: var(--ink);
 	}
 
 	.ch-parts .ch-proof {

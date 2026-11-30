@@ -1,6 +1,6 @@
 ---
 // Career timeline on the homepage. Each job links to its career page
-// (/career/<slug>, preview only for now).
+// (/career/<slug>, preview only for now); the whole item is the link.
 const experiences = [
 	{
 		title: "Product & Marketing Manager",
@@ -65,7 +65,7 @@ const experiences = [
 		>
 			{
 				experiences.map((exp) => (
-					<li class="relative pb-14 pl-12 last:pb-0">
+					<li class="group relative pb-14 pl-12 last:pb-0">
 						<span
 							class="absolute top-3 left-0 h-3 w-3 rounded-full border-2 border-slate-50 bg-[#1f2a47] dark:border-[#0B1120] dark:bg-slate-300"
 							aria-hidden="true"
@@ -79,11 +79,15 @@ const experiences = [
 						<p class="mt-3 max-w-[40em] text-lg leading-relaxed text-slate-600 dark:text-slate-300">
 							{exp.description}
 						</p>
+						{/* the link stretches over the whole item, so anywhere on it opens the career page */}
 						<a
 							href={exp.href}
-							class="mt-3 inline-flex min-h-[44px] items-center font-semibold text-slate-900 underline-offset-[6px] hover:underline dark:text-white"
+							class="mt-3 inline-flex min-h-[44px] items-center font-semibold text-slate-900 underline-offset-[6px] group-hover:underline after:absolute after:inset-0 after:content-[''] dark:text-white"
 						>
-							{exp.cta} <span aria-hidden="true" class="ml-1">→</span>
+							{exp.cta}{" "}
+							<span aria-hidden="true" class="ml-1">
+								→
+							</span>
 						</a>
 					</li>
 				))
