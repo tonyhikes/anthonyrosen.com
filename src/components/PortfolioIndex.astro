@@ -164,7 +164,6 @@ const modes = [
 	},
 ];
 
-const total = items.length;
 
 // Legacy section short links point at the company-mode section ids.
 const legacySectionIds = Object.fromEntries(
@@ -217,11 +216,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		<!-- Contents: open -->
 		<aside id="pf-toc" class="pf-toc pf-scroll" aria-label="Contents">
 			<div class="pf-toc-head">
-				<p class="pf-toc-title">Browse <span data-pf-shown>{total}</span> pieces</p>
-			</div>
-			<div role="group" aria-label="Organize by" class="pf-tabs">
-				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
-				<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
+				<div role="group" aria-label="Organize by" class="pf-tabs">
+					<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
+					<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
+				</div>
 			</div>
 			{
 				modes.map((m) => (
@@ -263,7 +261,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		</aside>
 
 		<!-- Closed contents: a slim shaded rail holding the panel button -->
-		<span class="pf-rail" aria-hidden="true" data-pf-edge></span>
+		<div class="pf-rail" data-pf-edge><div class="pf-rail-stick"></div></div>
 
 		<!-- Main column -->
 		<main class="pf-main" data-pf-main aria-labelledby="pf-title">
@@ -288,7 +286,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"></path></svg>
 					</button>
 				</div>
-				<p class="pf-result" aria-live="polite" data-pf-result>{total} pieces, grouped by company</p>
+				<p class="pf-result" aria-live="polite" hidden data-pf-result></p>
 				<button type="button" class="pf-clear" data-pf-clear hidden>Clear</button>
 			</form>
 
@@ -509,6 +507,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		height: calc(100dvh - 4rem);
 		box-sizing: border-box;
 		padding: 16px 16px 24px;
+		/* Room for the scrollbar is always kept, so nothing shifts when it appears */
+		scrollbar-gutter: stable;
 		border-right: 1px solid var(--pf-line);
 		background: var(--pf-panel);
 	}
@@ -535,6 +535,15 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	}
 	.pf-app:not([data-toc="open"]) .pf-rail {
 		display: block;
+	}
+	/* Closed: the button rides in a panel-height box that sticks under the
+	   navbar, so it follows the page like the open panel does and leaves
+	   with it at the footer. */
+	.pf-rail-stick {
+		position: sticky;
+		top: 4rem;
+		height: calc(100vh - 4rem);
+		height: calc(100dvh - 4rem);
 	}
 	/* A quiet, borderless icon (like Notion's), set lower than the logo so
 	   the two don't read as a stacked pair of boxes. */
@@ -578,10 +587,9 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		padding: 20px 16px 8px 66px;
 		background: var(--pf-panel);
 	}
-	.pf-toc-title {
-		margin: 0;
-		font-size: 15px;
-		font-weight: 600;
+	.pf-toc-head .pf-tabs {
+		flex: 1 1 auto;
+		margin-top: 0;
 	}
 	.pf-icon-btn {
 		flex: 0 0 auto;
@@ -686,6 +694,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	}
 	.pf-toc-item {
 		display: block;
+		text-wrap: pretty; /* no single word left alone on a line */
 		padding: 5px 12px 5px 24px;
 		font-size: 14px;
 		color: var(--pf-muted) !important;
@@ -1847,6 +1856,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			return state.pref === null ? true : state.pref === "open";
 		}
 		const dock = root.querySelector<HTMLElement>(".pf-dock")!;
+		const rail = root.querySelector<HTMLElement>(".pf-rail")!;
+		const railStick = root.querySelector<HTMLElement>(".pf-rail-stick")!;
 		const tocHead = root.querySelector<HTMLElement>(".pf-toc-head")!;
 		function applyToc() {
 			const pinned = isPinned();
@@ -1854,8 +1865,9 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
 			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
 			if (menu) {
-				// Open: the button rides in the panel's head. Otherwise: the top of the page.
-				const home = pinned ? tocHead : dock;
+				// Open: the button rides in the panel's head. Closed: in the rail's
+				// sticky box. Phones (no rail): its own fixed spot.
+				const home = pinned ? tocHead : getComputedStyle(rail).display !== "none" ? railStick : dock;
 				if (menu.parentElement !== home) {
 					const hadFocus = document.activeElement === menu;
 					home.prepend(menu);
@@ -1927,9 +1939,9 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			$$("[data-pf-shown]").forEach((el) => (el.textContent = String(shown)));
 			emptyEl!.hidden = shown !== 0;
 			clearBtn!.hidden = !needle;
-			resultEl!.textContent = needle
-				? `${shown} of ${total} pieces match “${input!.value.trim()}”`
-				: `${total} pieces, grouped by ${state.mode}`;
+			// Only a search shows a count; otherwise the line stays out of the way.
+			resultEl!.textContent = needle ? `${shown} of ${total} pieces match “${input!.value.trim()}”` : "";
+			resultEl!.hidden = !needle;
 			applySpy();
 		}
 
@@ -2604,6 +2616,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		};
 		window.addEventListener("scroll", onScroll, { passive: true });
+		// The rail disappears on phones; put the button back where it belongs.
+		window.matchMedia("(max-width: 719px)").addEventListener("change", applyToc);
 		narrowMq.addEventListener("change", () => {
 			state.pref = savedPref();
 			state.floating = false;
