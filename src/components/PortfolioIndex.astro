@@ -4,9 +4,10 @@
  *
  * Every entry from the shared portfolio, browsable two ways: by company
  * (each entry's `collection`) or by type. A contents panel on the left folds
- * to a rail, the main column switches between a gallery and a list, search
- * filters both, and choosing a piece opens its record on the right with all
- * of its images. `/#portfolio/<entry id>` opens a record directly.
+ * away behind a hamburger button, the main column switches between a gallery
+ * and a list, search filters both, and choosing a piece opens it in a focused
+ * popup with breadcrumbs, previous/next buttons and all of its images.
+ * `/#portfolio/<entry id>` opens a piece directly.
  *
  * Everything is rendered here; the script only toggles attributes, filters,
  * and fills the record panel from the JSON embedded below.
@@ -52,6 +53,7 @@ type Item = {
 	typeLabel: string;
 	collection: string;
 	collectionLabel: string;
+	typeGroupLabel: string;
 	client: string;
 	year: string;
 	hat: string;
@@ -76,6 +78,7 @@ const items: Item[] = portfolio.map((e) => {
 		typeLabel,
 		collection,
 		collectionLabel: companyDef(collection).label,
+		typeGroupLabel: typeGroups.find((g) => g.key === e.type)?.label ?? typeLabel,
 		client: e.client ?? "",
 		year: e.year ? String(e.year) : "",
 		hat: e.hat ?? "",
@@ -161,15 +164,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		<aside id="pf-toc" class="pf-toc pf-scroll" aria-label="Contents">
 			<div class="pf-toc-head">
 				<p class="pf-toc-title">Browse <span data-pf-shown>{total}</span> pieces</p>
-				<button
-					type="button"
-					class="pf-icon-btn"
-					aria-expanded="true"
-					aria-controls="pf-toc"
-					aria-label="Collapse contents"
-					data-pf-toc-toggle
-				>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+				<button type="button" class="pf-icon-btn pf-pin" aria-label="Keep contents open" title="Keep open" data-pf-pin>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path></svg>
+				</button>
+				<button type="button" class="pf-icon-btn pf-unpin" aria-label="Hide contents" title="Hide contents" data-pf-unpin>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>
 				</button>
 			</div>
 			<div role="group" aria-label="Organize by" class="pf-tabs">
@@ -215,61 +214,29 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		</aside>
 
-		<!-- Contents: folded to a rail -->
-		<nav class="pf-rail pf-scroll" aria-label="Contents">
-			<button
-				type="button"
-				class="pf-icon-btn"
-				aria-expanded="false"
-				aria-controls="pf-toc"
-				aria-label="Expand contents"
-				data-pf-toc-toggle
-			>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-			</button>
-			<button type="button" class="pf-rail-btn" aria-pressed="true" data-pf-mode="company">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-4h4v4"></path></svg>
-				Company
-			</button>
-			<button type="button" class="pf-rail-btn" aria-pressed="false" data-pf-mode="type">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
-				Type
-			</button>
-			<span class="pf-rail-rule" aria-hidden="true"></span>
-			{
-				modes.map((m) =>
-					m.sections.map((s) => (
-						<a
-							class="pf-rail-btn"
-							href={`#${s.id}`}
-							data-for-mode={m.mode}
-							data-pf-jump={s.id}
-							data-pf-group={s.id}
-							data-current="false"
-							title={s.label}
-							aria-label={`${s.label}, ${s.items.length} pieces`}
-						>
-							<span class="pf-abbr">{s.abbr}</span>
-							<span data-pf-count={s.id}>{s.items.length}</span>
-						</a>
-					)),
-				)
-			}
-		</nav>
+		<span class="pf-edge" aria-hidden="true" data-pf-edge></span>
 
 		<!-- Main column -->
 		<main class="pf-main pf-scroll" data-pf-main aria-labelledby="pf-title">
+			<div class="pf-menu-bar">
+				<button
+					type="button"
+					class="pf-menu-btn"
+					aria-expanded="false"
+					aria-controls="pf-toc"
+					aria-label="Show contents"
+					title="Contents"
+					data-pf-menu
+				>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg>
+				</button>
+			</div>
 			<div class="pf-intro">
 				<h1 id="pf-title" class="pf-display pf-h1">Every piece of work, in one place.</h1>
 				<p class="pf-lede">
 					Proposals, reports, decks, video, websites and more from ACR Electronics, Kepro,
 					Science and my own projects.
 				</p>
-			</div>
-
-			<div role="group" aria-label="Organize by" class="pf-tabs pf-tabs-mobile">
-				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
-				<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
 			</div>
 
 			<form role="search" class="pf-search" data-pf-search>
@@ -357,24 +324,51 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			</section>
 		</main>
 
-		<!-- Record -->
-		<aside class="pf-record pf-scroll" aria-labelledby="pf-rec-h" data-pf-record hidden>
-			<div class="pf-record-top">
-				<p class="pf-record-sec" data-pf-rec="collection"></p>
-				<button type="button" class="pf-icon-btn pf-round" aria-label="Close" data-pf-close>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-				</button>
+		<!-- Focused view of one piece -->
+		<dialog class="pf-modal" aria-labelledby="pf-rec-h" data-pf-record>
+			<div class="pf-modal-panel">
+				<div class="pf-modal-bar">
+					<nav aria-label="Breadcrumb" class="pf-crumbs">
+						<ol>
+							<li><button type="button" data-pf-crumb="root">Portfolio</button></li>
+							<li><button type="button" data-pf-crumb="group" data-pf-rec="crumbGroup"></button></li>
+							<li><span aria-current="page" data-pf-rec="crumbTitle"></span></li>
+						</ol>
+					</nav>
+					<div class="pf-modal-tools">
+						<p class="pf-modal-pos" data-pf-rec="pos"></p>
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="-1" aria-label="Previous piece">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="1" aria-label="Next piece">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round" aria-label="Close" data-pf-close>
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+						</button>
+					</div>
+				</div>
+				<div class="pf-modal-body pf-scroll" data-pf-modal-body>
+					<div class="pf-modal-info">
+						<h2 id="pf-rec-h" class="pf-display pf-record-title" data-pf-rec="title"></h2>
+						<p class="pf-record-caption" data-pf-rec="caption"></p>
+						<a class="pf-record-live" data-pf-rec="url" target="_blank" rel="noopener noreferrer" hidden>
+							<span data-pf-rec="urlLabel"></span>
+							<span aria-hidden="true">↗</span>
+							<span class="sr-only">(opens in a new tab)</span>
+						</a>
+						<dl class="pf-record-facts" data-pf-rec="facts"></dl>
+					</div>
+					<div class="pf-record-media" data-pf-rec="media"></div>
+				</div>
 			</div>
-			<h2 id="pf-rec-h" class="pf-display pf-record-title" tabindex="-1" data-pf-rec="title"></h2>
-			<p class="pf-record-caption" data-pf-rec="caption"></p>
-			<a class="pf-record-live" data-pf-rec="url" target="_blank" rel="noopener noreferrer" hidden>
-				<span data-pf-rec="urlLabel"></span>
-				<span aria-hidden="true">↗</span>
-				<span class="sr-only">(opens in a new tab)</span>
-			</a>
-			<dl class="pf-record-facts" data-pf-rec="facts"></dl>
-			<div class="pf-record-media" data-pf-rec="media"></div>
-		</aside>
+			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+			</button>
+			<button type="button" class="pf-side pf-side-next" data-pf-step="1" aria-label="Next piece">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+			</button>
+		</dialog>
 	</div>
 	<script type="application/json" id="pf-data" set:html={JSON.stringify(clientData)} />
 </div>
@@ -440,7 +434,18 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		display: none !important;
 	}
 
+	/* The app runs edge to edge, so the site navbar does too while it shows:
+	   the logo lines up with the contents panel instead of floating inset. */
+	html:has(#portfolio-view:not(.hidden)) body > nav > div {
+		max-width: none;
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
 	/* Contents panel */
+	.pf-app {
+		position: relative;
+	}
 	.pf-toc {
 		flex: 0 0 300px;
 		box-sizing: border-box;
@@ -448,22 +453,71 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		border-right: 1px solid var(--pf-line);
 		background: var(--pf-panel);
 	}
-	.pf-rail {
-		display: none;
-		flex: 0 0 72px;
-		box-sizing: border-box;
-		padding: 16px 0;
-		border-right: 1px solid var(--pf-line);
-		background: var(--pf-panel);
-		flex-direction: column;
-		align-items: center;
-		gap: 8px;
-	}
 	.pf-app[data-toc="closed"] .pf-toc {
 		display: none;
 	}
-	.pf-app[data-toc="closed"] .pf-rail {
+	/* Unpinned: the contents float over the page while hovered */
+	.pf-app[data-toc="float"] .pf-toc {
+		position: absolute;
+		z-index: 20;
+		top: 10px;
+		bottom: 10px;
+		left: 10px;
+		width: min(300px, calc(100vw - 32px));
+		border: 1px solid var(--pf-line);
+		border-radius: 12px;
+		box-shadow: 0 18px 48px rgb(0 0 0 / 0.18);
+	}
+	.pf-edge {
+		display: none;
+		position: absolute;
+		z-index: 15;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		width: 14px;
+	}
+	.pf-app[data-toc="closed"] .pf-edge {
+		display: block;
+	}
+	.pf-pin {
+		display: none;
+	}
+	.pf-app[data-toc="float"] .pf-pin {
 		display: flex;
+	}
+	.pf-app[data-toc="float"] .pf-unpin {
+		display: none;
+	}
+	/* The hamburger only shows while the contents are folded away. */
+	.pf-menu-bar {
+		display: none;
+		position: sticky;
+		top: -28px;
+		z-index: 5;
+		margin: -28px 0 16px;
+		padding: 12px 0;
+		background: var(--pf-bg);
+	}
+	.pf-app:not([data-toc="open"]) .pf-menu-bar {
+		display: block;
+	}
+	.pf-menu-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		border-radius: 10px;
+		background: transparent;
+		color: var(--pf-soft);
+		cursor: pointer;
+	}
+	.pf-menu-btn:hover,
+	.pf-menu-btn[aria-expanded="true"] {
+		background: var(--pf-hover);
+		color: var(--pf-ink);
 	}
 	.pf-toc-head {
 		display: flex;
@@ -511,9 +565,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-tab[aria-pressed="true"] {
 		color: var(--pf-ink);
 		border-bottom-color: var(--pf-ink);
-	}
-	.pf-tabs-mobile {
-		display: none;
 	}
 	.pf-toc-nav {
 		margin-top: 14px;
@@ -594,40 +645,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-toc-item[aria-current="true"] {
 		color: var(--pf-ink) !important;
 		font-weight: 600;
-	}
-	.pf-rail-btn {
-		box-sizing: border-box;
-		width: 48px;
-		min-height: 44px;
-		border: 0;
-		border-radius: 10px;
-		background: none;
-		cursor: pointer;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 2px;
-		font: inherit;
-		font-size: 10px;
-		font-weight: 600;
-		color: var(--pf-soft) !important;
-		text-decoration: none;
-	}
-	.pf-rail-btn[aria-pressed="true"],
-	.pf-rail-btn[data-current="true"] {
-		background: var(--pf-ink);
-		color: var(--pf-inverse) !important;
-	}
-	.pf-abbr {
-		font-size: 13px;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-	}
-	.pf-rail-rule {
-		width: 32px;
-		border-top: 1px solid var(--pf-line);
-		margin: 6px 0;
 	}
 
 	/* Main column */
@@ -943,29 +960,192 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		outline-color: #f3f1ec !important;
 	}
 
-	/* Record panel */
-	.pf-record {
-		flex: 0 0 400px;
+	/* Focused view (modal) */
+	.pf-modal {
+		--pf-bg: #f3f1ec;
+		--pf-panel: #fbfaf7;
+		--pf-ink: #1b1d22;
+		--pf-muted: #4a4d55;
+		--pf-soft: #55585f;
+		--pf-line: #d9d5cc;
+		--pf-line-soft: #e3dfd6;
+		--pf-hover: #ebe8e1;
+		--pf-field: #c9c4b8;
+		--pf-thumb: #e3e0d8;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		margin: 0;
+		padding: 24px 88px;
 		box-sizing: border-box;
-		padding: 20px 24px 32px;
-		border-left: 1px solid var(--pf-line);
+		border: 0;
+		background: transparent;
+		color: var(--pf-ink);
+		font-size: 16px;
+		line-height: 1.5;
+	}
+	.dark .pf-modal {
+		--pf-bg: #14161a;
+		--pf-panel: #1b1e23;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #33363c;
+		--pf-line-soft: #2a2d33;
+		--pf-hover: #24272d;
+		--pf-field: #4a4d55;
+		--pf-thumb: #2a2d33;
+	}
+	.pf-modal[open] {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.pf-modal::backdrop {
+		background: rgb(15 16 19 / 0.72);
+	}
+	.pf-modal :is(button, a):focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+	.pf-modal-panel {
+		width: 100%;
+		max-width: 1180px;
+		height: 100%;
+		max-height: 920px;
+		display: flex;
+		flex-direction: column;
+		border-radius: 16px;
+		overflow: hidden;
+		background: var(--pf-bg);
+		box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
+	}
+	.pf-modal-bar {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 20px;
+		padding: 10px 12px 10px 20px;
+		border-bottom: 1px solid var(--pf-line);
 		background: var(--pf-panel);
 	}
-	.pf-record[hidden] {
+	.pf-crumbs {
+		min-width: 0;
+	}
+	.pf-crumbs ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 2px 0;
+		font-size: 14px;
+	}
+	.pf-crumbs li {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.pf-crumbs li + li::before {
+		content: "/";
+		margin: 0 8px;
+		color: var(--pf-field);
+	}
+	.pf-crumbs button {
+		min-height: 36px;
+		padding: 0 2px;
+		border: 0;
+		background: none;
+		font: inherit;
+		color: var(--pf-muted);
+		text-decoration: underline;
+		text-decoration-color: var(--pf-field);
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+	.pf-crumbs button:hover {
+		color: var(--pf-ink);
+		text-decoration-color: currentColor;
+	}
+	.pf-crumbs [aria-current] {
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 32ch;
+	}
+	.pf-modal-tools {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.pf-modal-pos {
+		margin: 0 6px 0 0;
+		font-size: 14px;
+		color: var(--pf-soft);
+		font-variant-numeric: tabular-nums;
+	}
+	.pf-step-bar {
 		display: none;
 	}
-	.pf-record-top {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
+	.pf-icon-btn:disabled,
+	.pf-side:disabled {
+		opacity: 0.35;
+		cursor: default;
 	}
-	.pf-record-sec {
+	.pf-modal-body {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+		align-items: start;
+	}
+	.pf-modal-info {
+		position: sticky;
+		top: 0;
+		padding: 28px 28px 32px;
+	}
+	.pf-modal-body .pf-record-media {
 		margin: 0;
-		font-size: 13px;
-		color: var(--pf-soft);
+		padding: 28px 28px 40px 0;
+	}
+	.pf-side {
+		position: fixed;
+		top: 50%;
+		width: 56px;
+		height: 56px;
+		margin-top: -28px;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(251 250 247 / 0.94);
+		color: #1b1d22;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+	}
+	.pf-side:not(:disabled):hover {
+		background: #fff;
+	}
+	.pf-side-prev {
+		left: 16px;
+	}
+	.pf-side-next {
+		right: 16px;
+	}
+	.pf-side:focus-visible {
+		outline: 3px solid #fbfaf7 !important;
+		outline-offset: 3px;
 	}
 	.pf-record-title {
-		margin: 12px 0 0;
+		margin: 0;
 		font-size: 26px;
 		line-height: 1.2;
 		outline: none;
@@ -1040,16 +1220,57 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		height: auto;
 	}
 
-	/* Narrower windows: the record floats over the page */
+	/* Narrower windows: no room to dock, so the contents only float */
 	@media (max-width: 1099px) {
-		.pf-record {
-			position: fixed;
-			z-index: 40;
-			top: 4rem;
-			right: 0;
-			bottom: 0;
-			width: min(420px, 100%);
-			box-shadow: -16px 0 40px rgb(0 0 0 / 0.16);
+		.pf-app[data-toc="float"] .pf-pin,
+		.pf-edge {
+			display: none !important;
+		}
+		.pf-app[data-toc="float"] .pf-unpin {
+			display: flex;
+		}
+	}
+
+	/* Smaller screens: the focused view fills the screen, arrows move to its bar */
+	@media (max-width: 899px) {
+		.pf-modal {
+			padding: 0;
+		}
+		.pf-modal-panel {
+			max-height: none;
+			border-radius: 0;
+		}
+		.pf-side {
+			display: none;
+		}
+		.pf-step-bar {
+			display: flex;
+		}
+		.pf-modal-pos {
+			display: none;
+		}
+		.pf-modal-bar {
+			flex-wrap: wrap;
+			padding: 8px 8px 8px 16px;
+		}
+		.pf-crumbs li:first-child {
+			display: none;
+		}
+		.pf-crumbs li:nth-child(2)::before {
+			content: none;
+		}
+		.pf-crumbs [aria-current] {
+			max-width: 18ch;
+		}
+		.pf-modal-body {
+			display: block;
+		}
+		.pf-modal-info {
+			position: static;
+			padding: 20px 16px 8px;
+		}
+		.pf-modal-body .pf-record-media {
+			padding: 12px 16px 32px;
 		}
 	}
 
@@ -1060,14 +1281,16 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			height: auto;
 			min-height: 0;
 		}
-		.pf-toc,
-		.pf-rail,
-		.pf-app[data-toc="closed"] .pf-rail {
-			display: none;
+		.pf-app[data-toc="float"] .pf-toc {
+			position: fixed;
+			top: calc(4rem + 8px);
+			bottom: 8px;
+			left: 8px;
 		}
-		.pf-tabs-mobile {
-			display: flex;
-			margin-top: 20px;
+		.pf-menu-bar {
+			top: 4rem;
+			margin: -24px -16px 16px;
+			padding: 10px 16px;
 		}
 		.pf-main {
 			overflow: visible;
@@ -1090,10 +1313,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			width: 56px;
 			height: 42px;
 		}
-		.pf-record {
-			width: 100%;
-			border-left: 0;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -1110,6 +1329,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		typeLabel: string;
 		collection: string;
 		collectionLabel: string;
+		typeGroupLabel: string;
 		client: string;
 		year: string;
 		hat: string;
@@ -1134,7 +1354,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 
 		const data = JSON.parse(dataEl.textContent || "{}") as ClientData;
 		const main = root.querySelector<HTMLElement>("[data-pf-main]")!;
-		const record = root.querySelector<HTMLElement>("[data-pf-record]")!;
+		const record = root.querySelector<HTMLDialogElement>("[data-pf-record]")!;
+		const modalBody = record.querySelector<HTMLElement>("[data-pf-modal-body]")!;
 		const input = root.querySelector<HTMLInputElement>("[data-pf-q]")!;
 		const resultEl = root.querySelector<HTMLElement>("[data-pf-result]")!;
 		const clearBtn = root.querySelector<HTMLButtonElement>("[data-pf-clear]")!;
@@ -1148,6 +1369,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			view: "gallery" as "gallery" | "list",
 			sel: null as string | null,
 			pref: null as null | "open" | "closed",
+			floating: false,
 			spy: null as string | null,
 			pinned: {} as Record<string, boolean>,
 		};
@@ -1157,13 +1379,36 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		const visibleSections = () =>
 			$$(`[data-for-mode="${state.mode}"] [data-pf-section]`).filter((s) => !s.hidden);
 
-		// Contents panel opens or folds itself: it folds to a rail when a record
-		// is open or the window is narrow. The arrow overrides that until the
-		// record or window size changes.
+		// Contents, Notion-style. Pinned: docked beside the work (the default on
+		// wide windows). Unpinned: folded away behind the panel icon, floating
+		// open while the icon, the left edge or the panel itself is hovered, or
+		// after a tap. Narrow windows have no room to dock, so they only float.
+		function isPinned() {
+			if (narrowMq.matches) return false;
+			return state.pref === null ? true : state.pref === "open";
+		}
 		function applyToc() {
-			const auto = !(state.sel !== null || narrowMq.matches);
-			const open = state.pref === null ? auto : state.pref === "open";
-			root!.dataset.toc = open ? "open" : "closed";
+			const pinned = isPinned();
+			if (pinned) state.floating = false;
+			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
+			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
+			if (menu) menu.setAttribute("aria-expanded", String(state.floating));
+		}
+		let floatTimer = 0;
+		function setFloating(on: boolean) {
+			window.clearTimeout(floatTimer);
+			if (isPinned() || state.floating === on) return;
+			state.floating = on;
+			applyToc();
+		}
+		function floatSoon(on: boolean) {
+			window.clearTimeout(floatTimer);
+			floatTimer = window.setTimeout(() => setFloating(on), on ? 60 : 280);
+		}
+
+		// Once the visitor picks something from floating contents, fold them.
+		function foldTocIfFloating() {
+			if (state.floating) setFloating(false);
 		}
 
 		function applySpy() {
@@ -1176,11 +1421,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				const current = id === spyId ? "true" : "false";
 				const line = g.querySelector<HTMLElement>(".pf-line");
 				if (line) line.dataset.current = current;
-				else g.dataset.current = current;
-				if (g.matches(".pf-rail-btn")) {
-					if (current === "true") g.setAttribute("aria-current", "true");
-					else g.removeAttribute("aria-current");
-				}
 				const chev = g.querySelector<HTMLButtonElement>("[data-pf-chev]");
 				const list = g.querySelector<HTMLElement>(".pf-toc-list");
 				if (chev && list) {
@@ -1252,7 +1492,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 
 		function fillRecord(it: ClientItem) {
 			const q = (k: string) => record.querySelector<HTMLElement>(`[data-pf-rec="${k}"]`)!;
-			q("collection").textContent = it.collectionLabel;
+			q("crumbGroup").textContent = state.mode === "company" ? it.collectionLabel : it.typeGroupLabel;
+			q("crumbTitle").textContent = it.title;
 			q("title").textContent = it.title;
 			q("caption").textContent = it.caption;
 			const live = q("url") as HTMLAnchorElement;
@@ -1294,32 +1535,94 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				a.append(img);
 				media.append(a);
 			});
-			record.scrollTop = 0;
+			modalBody.scrollTop = 0;
 		}
 
-		function select(id: string | null, opts: { push?: boolean; focus?: boolean } = {}) {
+		// The pieces the visitor can step through: what's showing, in page order.
+		function sequence(): string[] {
+			return $$(`[data-for-mode="${state.mode}"] [data-pf-filter][data-search]`)
+				.filter((li) => {
+					const section = li.closest<HTMLElement>("[data-pf-section]");
+					return !li.hidden && !(section && section.hidden);
+				})
+				.map((li) => li.dataset.pfFilter!);
+		}
+
+		function groupIdFor(it: ClientItem) {
+			return state.mode === "company" ? `company-${slugify(it.collection)}` : `type-${slugify(it.type)}`;
+		}
+
+		function updateSteps(it: ClientItem) {
+			const ids = sequence();
+			const i = ids.indexOf(it.id);
+			const prev = i > 0 ? data.items[ids[i - 1]] : undefined;
+			const next = i >= 0 && i < ids.length - 1 ? data.items[ids[i + 1]] : undefined;
+			const stepBtns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+			stepBtns.forEach((b) => {
+				const back = b.dataset.pfStep === "-1";
+				const target = back ? prev : next;
+				b.disabled = !target;
+				b.dataset.target = target ? target.id : "";
+				const label = target
+					? `${back ? "Previous" : "Next"}: ${target.title}`
+					: `No ${back ? "previous" : "next"} piece`;
+				b.setAttribute("aria-label", label);
+				b.title = label;
+			});
+			const pos = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+			if (pos) pos.textContent = i >= 0 ? `${i + 1} of ${ids.length}` : "";
+		}
+
+		let lockedScroll = "";
+		function select(id: string | null, opts: { push?: boolean; replace?: boolean } = {}) {
 			const it = id ? data.items[id] : undefined;
 			state.sel = it ? it.id : null;
-			state.pref = null;
 			root!.dataset.sel = String(!!it);
 			$$("[data-pf-open]").forEach((a) =>
 				a.setAttribute("aria-current", String(a.dataset.pfOpen === state.sel)),
 			);
 			if (it) {
 				fillRecord(it);
-				record.hidden = false;
-				state.spy = state.mode === "company" ? `company-${slugify(it.collection)}` : `type-${slugify(it.type)}`;
-				const heading = record.querySelector<HTMLElement>("[data-pf-rec='title']");
-				if (opts.focus && heading) heading.focus();
-			} else {
-				record.hidden = true;
+				updateSteps(it);
+				state.spy = groupIdFor(it);
+				if (!record.open) {
+					lockedScroll = document.documentElement.style.overflow;
+					document.documentElement.style.overflow = "hidden";
+					record.showModal();
+				}
+			} else if (record.open) {
+				record.close();
 			}
-			if (opts.push) {
+			if (opts.push || opts.replace) {
 				const base = `${window.location.pathname}${window.location.search}`;
-				history.pushState(null, "", `${base}#portfolio${it ? `/${it.id}` : ""}`);
+				const url = `${base}#portfolio${it ? `/${it.id}` : ""}`;
+				if (opts.replace) history.replaceState(null, "", url);
+				else history.pushState(null, "", url);
 			}
-			applyToc();
 			applySpy();
+		}
+
+		function focusCard(id: string | null) {
+			const card = id
+				? root!.querySelector<HTMLElement>(`[data-for-mode="${state.mode}"] [data-pf-open="${id}"]`)
+				: null;
+			if (card) card.focus();
+		}
+
+		// However the view closes (button, Escape, backdrop), tidy up after it.
+		record.addEventListener("close", () => {
+			document.documentElement.style.overflow = lockedScroll;
+			if (state.sel) {
+				const id = state.sel;
+				select(null, { push: true });
+				focusCard(id);
+			}
+		});
+
+		function step(dir: number) {
+			const btn = record.querySelector<HTMLButtonElement>(`[data-pf-step="${dir}"]`);
+			const target = btn ? btn.dataset.target : "";
+			if (target) select(target, { replace: true });
 		}
 
 		function slugify(s: string) {
@@ -1344,13 +1647,33 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			const open = t.closest<HTMLElement>("[data-pf-open]");
 			if (open) {
 				event.preventDefault();
-				select(open.dataset.pfOpen!, { push: true, focus: true });
+				foldTocIfFloating();
+				select(open.dataset.pfOpen!, { push: true });
 				return;
 			}
 			const jump = t.closest<HTMLElement>("[data-pf-jump]");
 			if (jump) {
 				event.preventDefault();
+				foldTocIfFloating();
 				jumpTo(jump.dataset.pfJump!);
+				return;
+			}
+			const stepBtn = t.closest<HTMLButtonElement>("[data-pf-step]");
+			if (stepBtn) {
+				step(stepBtn.dataset.pfStep === "-1" ? -1 : 1);
+				return;
+			}
+			const crumb = t.closest<HTMLElement>("[data-pf-crumb]");
+			if (crumb) {
+				const it = state.sel ? data.items[state.sel] : undefined;
+				record.close();
+				if (crumb.dataset.pfCrumb === "group" && it) jumpTo(groupIdFor(it));
+				else main.scrollTo({ top: 0 });
+				return;
+			}
+			if (t === record) {
+				// A click on the dimmed area around the panel closes the view.
+				record.close();
 				return;
 			}
 			const chev = t.closest<HTMLElement>("[data-pf-chev]");
@@ -1364,18 +1687,34 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (mode) return setMode(mode.dataset.pfMode as "company" | "type");
 			const view = t.closest<HTMLElement>("[data-pf-view]");
 			if (view) return setView(view.dataset.pfView as "gallery" | "list");
-			if (t.closest("[data-pf-toc-toggle]")) {
-				state.pref = root!.dataset.toc === "open" ? "closed" : "open";
+			if (t.closest("[data-pf-menu]")) {
+				// A click docks the contents on wide windows; on narrow ones it
+				// opens or closes the floating panel.
+				if (narrowMq.matches) setFloating(!state.floating);
+				else {
+					state.pref = "open";
+					applyToc();
+				}
+				return;
+			}
+			if (t.closest("[data-pf-pin]")) {
+				state.pref = "open";
 				applyToc();
 				return;
 			}
+			if (t.closest("[data-pf-unpin]")) {
+				if (narrowMq.matches) setFloating(false);
+				else {
+					state.pref = "closed";
+					state.floating = false;
+					applyToc();
+				}
+				const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
+				if (menu) menu.focus();
+				return;
+			}
 			if (t.closest("[data-pf-close]")) {
-				const id = state.sel;
-				select(null, { push: true });
-				const card = id
-					? root!.querySelector<HTMLElement>(`[data-for-mode="${state.mode}"] [data-pf-open="${id}"]`)
-					: null;
-				if (card) card.focus();
+				record.close();
 				return;
 			}
 			if (t.closest("[data-pf-clear]")) {
@@ -1388,11 +1727,50 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		root.querySelector("[data-pf-search]")?.addEventListener("submit", (e) => e.preventDefault());
 		input.addEventListener("input", applyFilter);
 
-		root.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && state.sel && record.contains(event.target as Node)) {
-				const close = root!.querySelector<HTMLButtonElement>("[data-pf-close]");
-				if (close) close.click();
+		// Arrow keys step through pieces while the focused view is open.
+		record.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				step(-1);
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				step(1);
 			}
+		});
+		root.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && state.floating && !record.open) {
+				setFloating(false);
+				const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
+				if (menu) menu.focus();
+			}
+		});
+
+		// Hover to float the contents open (mouse and pen only; touch taps).
+		const toc = root.querySelector<HTMLElement>("#pf-toc")!;
+		const hoverTargets = [
+			root.querySelector<HTMLElement>("[data-pf-menu]"),
+			root.querySelector<HTMLElement>("[data-pf-edge]"),
+			toc,
+		];
+		hoverTargets.forEach((el) => {
+			if (!el) return;
+			el.addEventListener("pointerenter", (e) => {
+				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(true);
+			});
+			el.addEventListener("pointerleave", (e) => {
+				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(false);
+			});
+		});
+		// Keyboard: tabbing out of floating contents folds them.
+		toc.addEventListener("focusout", (e) => {
+			const next = e.relatedTarget as Node | null;
+			if (state.floating && next && !toc.contains(next)) setFloating(false);
+		});
+		// A tap or click outside floating contents folds them.
+		document.addEventListener("pointerdown", (e) => {
+			const t = e.target as Node;
+			const menu = root!.querySelector("[data-pf-menu]");
+			if (state.floating && !toc.contains(t) && !(menu && menu.contains(t))) setFloating(false);
 		});
 
 		// Keep the contents in step with the section in view.
@@ -1412,6 +1790,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		window.addEventListener("scroll", onScroll, { passive: true });
 		narrowMq.addEventListener("change", () => {
 			state.pref = null;
+			state.floating = false;
 			applyToc();
 		});
 
