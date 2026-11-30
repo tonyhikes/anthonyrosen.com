@@ -1,6 +1,6 @@
 # Handoff
 
-**Last updated:** 2026-11-30 by Claude Code
+**Last updated:** 2026-11-30 (11:30 AM CT) by Claude Code
 
 Any AI tool can read this and carry on. Keep it short, and replace old state rather than adding to it.
 
@@ -18,7 +18,8 @@ Tony Rosen's personal site, anthonyrosen.com (Astro 5 on Vercel). See `CLAUDE.md
 
 - One route, `src/pages/career/[slug].astro`, builds all three pages from `src/data/career.ts` (all copy, facts, hat colors, outcomes, case studies, and which portfolio pieces show under each hat).
 - Order on the page: breadcrumb (Home / Career / job ▾, a quiet menu of the other career pages), intro with metadata facts and a featured image, the hat tabs (not sticky), then Case studies, "Work at <company>", the portfolio banner and the next-career link. No dates in the overline or menus (Tony).
-- Only "What I did", Result and Outcomes change with the hat tab (Tony): `CareerWork.astro` `part="outcomes"` renders one block per hat (`data-hat-copy`) in `CareerHats`' slot. Case studies and the gallery (`part="work"`) are the same for every tab.
+- The hat section uses Tony's compact sizing (picked 2026-11-30 from 85/75/70% previews): photo at 70%, 52px tab bar, 16px gap to the panel, smaller type. No "What I did"/Result blocks under the panel any more (the `did`/`result` data in `career.ts` is unused for now).
+- Only Outcomes change with the hat tab below the panel: `CareerWork.astro` `part="outcomes"` renders one block per hat (`data-hat-copy`) in `CareerHats`' slot. Case studies and the gallery (`part="work"`) are the same for every tab.
 - The gallery is every piece listed under any hat, from the shared portfolio (`portfolio.json`) by entry id, with type filters; each piece opens in the portfolio (`/#portfolio/<id>`).
 - Case studies open in place (`<details>`), with the situation, what Tony did and the result.
 - The navbar's Work menu (Career + Projects) is on every page (desktop dropdown, `scripts/career/menu.ts`; groups in the phone menu).

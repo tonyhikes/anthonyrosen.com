@@ -84,21 +84,6 @@ const { career, next } = Astro.props;
 			<CareerWork career={career} part="outcomes" />
 		</CareerHats>
 
-		{/* PREVIEW ONLY: the same section at three smaller photo sizes, for
-		    Tony to compare. Remove all three before launch. */}
-		{
-			([85, 75, 70] as const).map((size) => (
-				<CareerHats
-					id={`hats-${size}`}
-					size={size}
-					title={`${career.hatsTitle} · photo at ${size}%`}
-					line={career.hatsLine}
-					label={`Hats ${career.at}, photo at ${size}%`}
-					hats={career.hats}
-				/>
-			))
-		}
-
 		<CareerWork career={career} part="work" />
 
 		<section class="cb" aria-labelledby="banner-h">
@@ -113,7 +98,11 @@ const { career, next } = Astro.props;
 
 		<nav class="cn" aria-label="More career">
 			<a href="/#work-overview" class="cn-all">← All career</a>
-			<a href={`/career/${next.slug}`} class="cn-next" style={`--next: ${next.accent}`}>
+			<a
+				href={`/career/${next.slug}`}
+				class="cn-next"
+				style={`--next: ${next.accent}`}
+			>
 				<span class="career-label">Next · {next.name}</span>
 				<span class="cn-title">{next.teaser} →</span>
 			</a>
