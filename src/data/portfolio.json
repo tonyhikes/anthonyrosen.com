@@ -2,8 +2,9 @@
 	{
 		"id": "alz-amateurs-newsletter",
 		"title": "Newsletter: Alzheimer's for Amateurs",
-		"type": "newsletter",
+		"type": "writing",
 		"client": "Alzheimer's for Amateurs",
+		"collection": "Projects",
 		"url": "https://newsletter.alzamateurs.com/p/the-brains-cleanup-crew-is-becoming",
 		"tags": [],
 		"sites": [
@@ -14,8 +15,9 @@
 	{
 		"id": "alz-amateurs-how-its-made",
 		"title": "Website: Alzheimer's for Amateurs, how it's made",
-		"type": "website",
+		"type": "web",
 		"client": "Alzheimer's for Amateurs",
+		"collection": "Projects",
 		"url": "https://alzamateurs.com/how-its-made/",
 		"role": "Designed and built, with Claude Code, the AI research system behind the newsletter, plus the editorial tool I publish it from.",
 		"tags": [],
@@ -27,8 +29,9 @@
 	{
 		"id": "bivy-marketing-site",
 		"title": "Website: Bivy marketing site",
-		"type": "website",
+		"type": "web",
 		"client": "ACR Electronics · Bivy",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://bivystick.com/case-study/motocross-legend-ricky-carmichael-relies-on-acr-bivy-stick-for-seamless-communication-and-tracking-during-epic-summer-adventure-ride/",
 		"role": "Built the customer-focused marketing site from scratch: case studies, product pages, blog, and landing pages.",
 		"tags": [],
@@ -40,8 +43,9 @@
 	{
 		"id": "bivy-smartphone-blog-post",
 		"title": "Blog post: Why your smartphone can’t replace a dedicated satellite communicator for the outdoors",
-		"type": "blog-post",
+		"type": "writing",
 		"client": "ACR Electronics · Bivy",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://bivystick.com/why-your-smartphone-cant-replace-a-dedicated-satellite-communicator-for-the-outdoors/",
 		"tags": [],
 		"sites": [
@@ -53,6 +57,7 @@
 		"id": "bivy-social-post",
 		"title": "Social post",
 		"type": "social",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.instagram.com/p/C_vNEXpzWVm/?utm_source=ig_web_copy_link&stkn=NTc4MTIwNjQ2YQ==",
 		"tags": [],
 		"sites": [
@@ -63,7 +68,8 @@
 	{
 		"id": "bivy-influencer-heykiera",
 		"title": "Influencer post with @heykiera_",
-		"type": "social",
+		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.instagram.com/reel/DAtzoQos6bq/?utm_source=ig_web_copy_link&stkn=NTc4MTIwNjQ2YQ==",
 		"tags": [],
 		"sites": [
@@ -74,7 +80,8 @@
 	{
 		"id": "bivy-video-post",
 		"title": "Video post",
-		"type": "social",
+		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.instagram.com/reel/DFstRNmvY7p/?utm_source=ig_web_button_share_sheet&stkn=MzRlODBiNWFlZA==",
 		"tags": [],
 		"sites": [
@@ -86,72 +93,1387 @@
 		"id": "founder-story-video",
 		"title": "Video: Founder story video campaign",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=t1SF230evEE",
 		"role": "Planned the shoot and logistics, managed the video editor, and ran the launch and ad campaign.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 80
+		"order": 80,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/t1SF230evEE/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “Founder story video campaign”"
+			}
+		]
 	},
 	{
 		"id": "user-interview-video",
 		"title": "Video: User interview success story",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=s-rOd9A_b70",
 		"role": "Planned the shoot: scripts, logistics, and location.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 90
+		"order": 90,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/s-rOd9A_b70/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “User interview success story”"
+			}
+		]
 	},
 	{
 		"id": "social-short-video",
 		"title": "Video: Social media short",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=soiWN_O5cGE",
 		"role": "Planned the shoot: scripts, logistics, and location.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 100
+		"order": 100,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/soiWN_O5cGE/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “Social media short”"
+			}
+		]
 	},
 	{
 		"id": "tutorial-video",
 		"title": "Video: Tutorial",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=TJ4bDq5koCA",
 		"role": "Wrote the script, edited, built the animations, and hired the voice artist.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 110
+		"order": 110,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/TJ4bDq5koCA/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “Tutorial”"
+			}
+		]
 	},
 	{
 		"id": "product-explainer-video",
 		"title": "Video: Low-budget product explainer",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=SFT6xyyUnPo",
 		"role": "New product explainer on a very low budget. Wrote the script, produced the main and feature animations, edited, and cast the voice actor.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 120
+		"order": 120,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/SFT6xyyUnPo/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “Low-budget product explainer”"
+			}
+		]
 	},
 	{
 		"id": "3d-product-visualization",
 		"title": "Video: 3D product visualization",
 		"type": "video",
+		"collection": "Bivy · ACR Electronics",
 		"url": "https://www.youtube.com/watch?v=ynfIxBByr5o",
 		"role": "Directed the 3D product visualization and wrote the storyboard.",
 		"tags": [],
 		"sites": [
 			"personal"
 		],
-		"order": 130
+		"order": 130,
+		"media": [
+			{
+				"src": "https://i.ytimg.com/vi/ynfIxBByr5o/hqdefault.jpg",
+				"alt": "Thumbnail for the YouTube video “3D product visualization”"
+			}
+		]
+	},
+	{
+		"id": "annual-reports",
+		"title": "Annual Reports",
+		"type": "report",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Healthcare report systems built around covers, chapter pacing, charts, and long-form readability.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 210,
+		"media": [
+			{
+				"src": "/portfolio-media/annual-reports/01.jpg",
+				"alt": "Report page 01",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/02.jpg",
+				"alt": "Report page 02",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/03.jpg",
+				"alt": "Report page 03",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/04.jpg",
+				"alt": "Report page 04",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/05.jpg",
+				"alt": "Report page 05",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/06.jpg",
+				"alt": "Report page 06",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/07.jpg",
+				"alt": "Report page 07",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/08.jpg",
+				"alt": "Report page 08",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/09.jpg",
+				"alt": "Report page 09",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/10.jpg",
+				"alt": "Report page 10",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/11.jpg",
+				"alt": "Report page 11",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/12.jpg",
+				"alt": "Report page 12",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/13.jpg",
+				"alt": "Report page 13",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/14.jpg",
+				"alt": "Report page 14",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/15.jpg",
+				"alt": "Report page 15",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/16.jpg",
+				"alt": "Report page 16",
+				"group": "MassHealth Reports"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/17.jpg",
+				"alt": "Report page 17",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/18.jpg",
+				"alt": "Report page 18",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/19.jpg",
+				"alt": "Report page 19",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/20.jpg",
+				"alt": "Report page 20",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/21.jpg",
+				"alt": "Report page 21",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/22.jpg",
+				"alt": "Report page 22",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/23.jpg",
+				"alt": "Report page 23",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/24.jpg",
+				"alt": "Report page 24",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/25.jpg",
+				"alt": "Report page 25",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/26.jpg",
+				"alt": "Report page 26",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/27.jpg",
+				"alt": "Report page 27",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/28.jpg",
+				"alt": "Report page 28",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/29.jpg",
+				"alt": "Report page 29",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/30.jpg",
+				"alt": "Report page 30",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/31.jpg",
+				"alt": "Report page 31",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/32.jpg",
+				"alt": "Report page 32",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/33.jpg",
+				"alt": "Report page 33",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/34.jpg",
+				"alt": "Report page 34",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/35.jpg",
+				"alt": "Report page 35",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/36.jpg",
+				"alt": "Report page 36",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/37.jpg",
+				"alt": "Report page 37",
+				"group": "Oregon Health Plan"
+			},
+			{
+				"src": "/portfolio-media/annual-reports/38.jpg",
+				"alt": "Report page 38",
+				"group": "Oregon Health Plan"
+			}
+		]
+	},
+	{
+		"id": "whitepaper",
+		"title": "Whitepaper",
+		"type": "report",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Long-form information design and content hierarchy for dense subject matter.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 220,
+		"media": [
+			{
+				"src": "/portfolio-media/whitepaper/01.jpg",
+				"alt": "Page 01"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/02.jpg",
+				"alt": "Page 02"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/03.jpg",
+				"alt": "Page 03"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/04.jpg",
+				"alt": "Page 04"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/05.jpg",
+				"alt": "Page 05"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/06.jpg",
+				"alt": "Page 06"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/07.jpg",
+				"alt": "Page 07"
+			},
+			{
+				"src": "/portfolio-media/whitepaper/08.jpg",
+				"alt": "Page 08"
+			}
+		]
+	},
+	{
+		"id": "powerpoint-presentations",
+		"title": "PowerPoint Presentations",
+		"type": "presentation",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Narrative deck systems for leadership, partners, and internal alignment work.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 230,
+		"media": [
+			{
+				"src": "/portfolio-media/powerpoint-presentations/01.jpeg",
+				"alt": "Slide 01",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/02.jpeg",
+				"alt": "Slide 02",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/03.jpeg",
+				"alt": "Slide 03",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/04.jpeg",
+				"alt": "Slide 04",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/05.jpeg",
+				"alt": "Slide 05",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/06.jpeg",
+				"alt": "Slide 06",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/07.jpeg",
+				"alt": "Slide 07",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/08.jpeg",
+				"alt": "Slide 08",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/09.jpeg",
+				"alt": "Slide 09",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/10.jpeg",
+				"alt": "Slide 10",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/11.jpeg",
+				"alt": "Slide 11",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/12.jpeg",
+				"alt": "Slide 12",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/13.jpeg",
+				"alt": "Slide 13",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/14.jpeg",
+				"alt": "Slide 14",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/15.jpeg",
+				"alt": "Slide 15",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/16.jpeg",
+				"alt": "Slide 16",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/17.jpeg",
+				"alt": "Slide 17",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/18.jpeg",
+				"alt": "Slide 18",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/19.jpeg",
+				"alt": "Slide 19",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/20.jpeg",
+				"alt": "Slide 20",
+				"group": "Deck layouts"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/21.jpeg",
+				"alt": "Slide 21",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/22.jpeg",
+				"alt": "Slide 22",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/23.jpeg",
+				"alt": "Slide 23",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/24.jpeg",
+				"alt": "Slide 24",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/25.jpeg",
+				"alt": "Slide 25",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/26.jpeg",
+				"alt": "Slide 26",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/27.jpeg",
+				"alt": "Slide 27",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/28.jpeg",
+				"alt": "Slide 28",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/29.jpeg",
+				"alt": "Slide 29",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/30.jpeg",
+				"alt": "Slide 30",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/31.jpeg",
+				"alt": "Slide 31",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/32.jpeg",
+				"alt": "Slide 32",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/33.jpeg",
+				"alt": "Slide 33",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/34.jpeg",
+				"alt": "Slide 34",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/35.jpeg",
+				"alt": "Slide 35",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/36.jpeg",
+				"alt": "Slide 36",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/37.jpeg",
+				"alt": "Slide 37",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/38.jpeg",
+				"alt": "Slide 38",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/39.jpeg",
+				"alt": "Slide 39",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/40.jpeg",
+				"alt": "Slide 40",
+				"group": "Supporting slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/41.jpeg",
+				"alt": "Slide 41",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/42.jpeg",
+				"alt": "Slide 42",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/43.jpeg",
+				"alt": "Slide 43",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/44.jpeg",
+				"alt": "Slide 44",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/45.jpeg",
+				"alt": "Slide 45",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/46.jpeg",
+				"alt": "Slide 46",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/47.jpeg",
+				"alt": "Slide 47",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/48.jpeg",
+				"alt": "Slide 48",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/49.jpeg",
+				"alt": "Slide 49",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/50.jpeg",
+				"alt": "Slide 50",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/51.jpeg",
+				"alt": "Slide 51",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/52.jpeg",
+				"alt": "Slide 52",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/53.jpeg",
+				"alt": "Slide 53",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/54.jpeg",
+				"alt": "Slide 54",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/55.jpeg",
+				"alt": "Slide 55",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/56.jpeg",
+				"alt": "Slide 56",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/57.jpeg",
+				"alt": "Slide 57",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/58.jpeg",
+				"alt": "Slide 58",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/59.jpeg",
+				"alt": "Slide 59",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/60.jpeg",
+				"alt": "Slide 60",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/61.jpeg",
+				"alt": "Slide 61",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/62.jpeg",
+				"alt": "Slide 62",
+				"group": "Additional slides"
+			},
+			{
+				"src": "/portfolio-media/powerpoint-presentations/63.jpeg",
+				"alt": "Slide 63",
+				"group": "Additional slides"
+			}
+		]
+	},
+	{
+		"id": "pfizer-healthy-living",
+		"title": "Pfizer Healthy Living",
+		"type": "campaign",
+		"client": "Kepro · Pfizer",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Audience-facing campaign materials shaped for trust, clarity, and an orderly reading flow.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 240,
+		"media": [
+			{
+				"src": "/portfolio-media/pfizer-healthy-living/01.jpg",
+				"alt": "Campaign piece 01"
+			},
+			{
+				"src": "/portfolio-media/pfizer-healthy-living/02.jpg",
+				"alt": "Campaign piece 02"
+			},
+			{
+				"src": "/portfolio-media/pfizer-healthy-living/03.jpg",
+				"alt": "Campaign piece 03"
+			},
+			{
+				"src": "/portfolio-media/pfizer-healthy-living/04.jpg",
+				"alt": "Campaign piece 04"
+			}
+		]
+	},
+	{
+		"id": "hcqu-fact-sheets",
+		"title": "HCQU Fact Sheets",
+		"type": "print",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Scannable one-pagers for complex topics, built to stay clean when imagery arrives later.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 250,
+		"media": [
+			{
+				"src": "/portfolio-media/hcqu-fact-sheets/01.jpg",
+				"alt": "Fact sheet 01"
+			},
+			{
+				"src": "/portfolio-media/hcqu-fact-sheets/02.jpg",
+				"alt": "Fact sheet 02"
+			},
+			{
+				"src": "/portfolio-media/hcqu-fact-sheets/03.jpg",
+				"alt": "Fact sheet 03"
+			},
+			{
+				"src": "/portfolio-media/hcqu-fact-sheets/04.jpg",
+				"alt": "Fact sheet 04"
+			}
+		]
+	},
+	{
+		"id": "newsletters",
+		"title": "Newsletters",
+		"type": "print",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Repeatable update formats built for cadence, consistency, and fewer last-minute fixes.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 260,
+		"media": [
+			{
+				"src": "/portfolio-media/newsletters/01.jpg",
+				"alt": "Newsletter 01"
+			},
+			{
+				"src": "/portfolio-media/newsletters/02.jpg",
+				"alt": "Newsletter 02"
+			},
+			{
+				"src": "/portfolio-media/newsletters/03.jpg",
+				"alt": "Newsletter 03"
+			}
+		]
+	},
+	{
+		"id": "eap-promos",
+		"title": "EAP Promos",
+		"type": "print",
+		"client": "Kepro",
+		"collection": "Kepro · Marketing",
+		"hat": "Marketing",
+		"summary": "Benefit-led promotional pieces ready for final imagery and tighter campaign copy.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 270,
+		"media": [
+			{
+				"src": "/portfolio-media/eap-promos/01.jpg",
+				"alt": "Promo 01"
+			},
+			{
+				"src": "/portfolio-media/eap-promos/02.jpg",
+				"alt": "Promo 02"
+			}
+		]
+	},
+	{
+		"id": "covers",
+		"title": "Covers",
+		"type": "proposal",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Front-door presentation systems that set tone and trust before the first paragraph.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 280,
+		"media": [
+			{
+				"src": "/portfolio-media/covers/01.jpg",
+				"alt": "Cover 01"
+			},
+			{
+				"src": "/portfolio-media/covers/02.jpg",
+				"alt": "Cover 02"
+			},
+			{
+				"src": "/portfolio-media/covers/03.jpg",
+				"alt": "Cover 03"
+			},
+			{
+				"src": "/portfolio-media/covers/04.jpg",
+				"alt": "Cover 04"
+			}
+		]
+	},
+	{
+		"id": "call-outs",
+		"title": "Call Outs",
+		"type": "proposal",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Highlight patterns for surfacing proof points and must-read details quickly.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 290,
+		"media": [
+			{
+				"src": "/portfolio-media/call-outs/01.jpg",
+				"alt": "Callout 01"
+			},
+			{
+				"src": "/portfolio-media/call-outs/02.jpg",
+				"alt": "Callout 02"
+			},
+			{
+				"src": "/portfolio-media/call-outs/03.jpg",
+				"alt": "Callout 03"
+			},
+			{
+				"src": "/portfolio-media/call-outs/04.jpg",
+				"alt": "Callout 04"
+			},
+			{
+				"src": "/portfolio-media/call-outs/05.jpg",
+				"alt": "Callout 05"
+			},
+			{
+				"src": "/portfolio-media/call-outs/06.jpg",
+				"alt": "Callout 06"
+			}
+		]
+	},
+	{
+		"id": "story-flows",
+		"title": "Story Flows",
+		"type": "proposal",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Projects",
+		"summary": "Sequencing systems that help large proposals feel deliberate instead of crowded.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 300,
+		"media": [
+			{
+				"src": "/portfolio-media/story-flows/01.jpg",
+				"alt": "Flow 01"
+			},
+			{
+				"src": "/portfolio-media/story-flows/02.jpg",
+				"alt": "Flow 02"
+			},
+			{
+				"src": "/portfolio-media/story-flows/03.jpg",
+				"alt": "Flow 03"
+			},
+			{
+				"src": "/portfolio-media/story-flows/04.jpg",
+				"alt": "Flow 04"
+			},
+			{
+				"src": "/portfolio-media/story-flows/05.jpg",
+				"alt": "Flow 05"
+			},
+			{
+				"src": "/portfolio-media/story-flows/06.jpg",
+				"alt": "Flow 06"
+			},
+			{
+				"src": "/portfolio-media/story-flows/07.jpg",
+				"alt": "Flow 07"
+			}
+		]
+	},
+	{
+		"id": "forms-and-applications",
+		"title": "Forms & Applications",
+		"type": "proposal",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Working documents that stay usable and on-brand at the same time.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 310,
+		"media": [
+			{
+				"src": "/portfolio-media/forms-and-applications/01.jpg",
+				"alt": "Form 01"
+			},
+			{
+				"src": "/portfolio-media/forms-and-applications/02.jpg",
+				"alt": "Form 02"
+			},
+			{
+				"src": "/portfolio-media/forms-and-applications/03.jpg",
+				"alt": "Form 03"
+			},
+			{
+				"src": "/portfolio-media/forms-and-applications/04.jpg",
+				"alt": "Form 04"
+			}
+		]
+	},
+	{
+		"id": "infographics",
+		"title": "Infographics",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Complex ideas reduced to clear visual systems without turning into noise.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 320,
+		"media": [
+			{
+				"src": "/portfolio-media/infographics/01.jpg",
+				"alt": "Infographic 01",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/02.jpg",
+				"alt": "Infographic 02",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/03.jpg",
+				"alt": "Infographic 03",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/04.jpg",
+				"alt": "Infographic 04",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/05.jpg",
+				"alt": "Infographic 05",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/06.jpg",
+				"alt": "Infographic 06",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/07.jpg",
+				"alt": "Infographic 07",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/08.jpg",
+				"alt": "Infographic 08",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/09.jpg",
+				"alt": "Infographic 09",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/10.jpg",
+				"alt": "Infographic 10",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/11.jpg",
+				"alt": "Infographic 11",
+				"group": "Infographic designs"
+			},
+			{
+				"src": "/portfolio-media/infographics/12.jpg",
+				"alt": "Infographic 12",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/13.jpg",
+				"alt": "Infographic 13",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/14.jpg",
+				"alt": "Infographic 14",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/15.jpg",
+				"alt": "Infographic 15",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/16.jpg",
+				"alt": "Infographic 16",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/17.jpg",
+				"alt": "Infographic 17",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/18.jpg",
+				"alt": "Infographic 18",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/19.jpg",
+				"alt": "Infographic 19",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/20.jpg",
+				"alt": "Infographic 20",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/21.jpg",
+				"alt": "Infographic 21",
+				"group": "Additional infographics"
+			},
+			{
+				"src": "/portfolio-media/infographics/22.jpg",
+				"alt": "Infographic 22",
+				"group": "Additional infographics"
+			}
+		]
+	},
+	{
+		"id": "graphs-and-demographics",
+		"title": "Graphs and Demographics",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Charts and demographic layouts built to stay credible, legible, and calm.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 330,
+		"media": [
+			{
+				"src": "/portfolio-media/graphs-and-demographics/01.jpg",
+				"alt": "Chart 01"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/02.jpg",
+				"alt": "Chart 02"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/03.jpg",
+				"alt": "Chart 03"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/04.jpg",
+				"alt": "Chart 04"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/05.jpg",
+				"alt": "Chart 05"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/06.jpg",
+				"alt": "Chart 06"
+			},
+			{
+				"src": "/portfolio-media/graphs-and-demographics/07.jpg",
+				"alt": "Chart 07"
+			}
+		]
+	},
+	{
+		"id": "flow-charts",
+		"title": "Flow Charts",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Decision and process maps built for readers who need clarity on the first pass.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 340,
+		"media": [
+			{
+				"src": "/portfolio-media/flow-charts/01.jpg",
+				"alt": "Flow chart 01"
+			},
+			{
+				"src": "/portfolio-media/flow-charts/02.jpg",
+				"alt": "Flow chart 02"
+			},
+			{
+				"src": "/portfolio-media/flow-charts/03.jpg",
+				"alt": "Flow chart 03"
+			},
+			{
+				"src": "/portfolio-media/flow-charts/04.jpg",
+				"alt": "Flow chart 04"
+			},
+			{
+				"src": "/portfolio-media/flow-charts/05.jpg",
+				"alt": "Flow chart 05"
+			}
+		]
+	},
+	{
+		"id": "timelines",
+		"title": "Timelines",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Projects",
+		"summary": "Milestone storytelling for dependencies, pacing, and ownership across complex submissions.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 350,
+		"media": [
+			{
+				"src": "/portfolio-media/timelines/01.jpg",
+				"alt": "Timeline 01"
+			},
+			{
+				"src": "/portfolio-media/timelines/02.jpg",
+				"alt": "Timeline 02"
+			},
+			{
+				"src": "/portfolio-media/timelines/03.jpg",
+				"alt": "Timeline 03"
+			},
+			{
+				"src": "/portfolio-media/timelines/04.jpg",
+				"alt": "Timeline 04"
+			}
+		]
+	},
+	{
+		"id": "org-charts",
+		"title": "Org Charts",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Role and reporting structures that keep reviewers oriented as complexity grows.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 360,
+		"media": [
+			{
+				"src": "/portfolio-media/org-charts/01.jpg",
+				"alt": "Org chart 01"
+			},
+			{
+				"src": "/portfolio-media/org-charts/02.jpg",
+				"alt": "Org chart 02"
+			},
+			{
+				"src": "/portfolio-media/org-charts/03.jpg",
+				"alt": "Org chart 03"
+			},
+			{
+				"src": "/portfolio-media/org-charts/04.jpg",
+				"alt": "Org chart 04"
+			},
+			{
+				"src": "/portfolio-media/org-charts/05.jpg",
+				"alt": "Org chart 05"
+			},
+			{
+				"src": "/portfolio-media/org-charts/06.jpg",
+				"alt": "Org chart 06"
+			},
+			{
+				"src": "/portfolio-media/org-charts/07.jpg",
+				"alt": "Org chart 07"
+			}
+		]
+	},
+	{
+		"id": "maps",
+		"title": "Maps",
+		"type": "infographic",
+		"client": "Kepro",
+		"collection": "Kepro · Proposal",
+		"hat": "Design",
+		"summary": "Location context and service-area visuals designed for fast orientation.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 370,
+		"media": [
+			{
+				"src": "/portfolio-media/maps/01.jpg",
+				"alt": "Map 01"
+			},
+			{
+				"src": "/portfolio-media/maps/02.jpg",
+				"alt": "Map 02"
+			}
+		]
+	},
+	{
+		"id": "science-magazine-cover",
+		"title": "Science Magazine cover",
+		"type": "print",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Design",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 410,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/1.jpg",
+				"alt": "Science Magazine cover"
+			}
+		]
+	},
+	{
+		"id": "science-feature-spreads",
+		"title": "Feature and editorial spreads",
+		"type": "print",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Design",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 420,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/3.jpg",
+				"alt": "Science Magazine feature spread"
+			},
+			{
+				"src": "/portfolio-media/publishing-operations/4.jpg",
+				"alt": "Science Magazine editorial spread"
+			}
+		]
+	},
+	{
+		"id": "science-weekly-journals",
+		"title": "Six weekly journals",
+		"type": "print",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Operations",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 430,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/5.jpg",
+				"alt": "Six weekly journals"
+			}
+		]
+	},
+	{
+		"id": "science-magazine-app",
+		"title": "Magazine app management",
+		"type": "web",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Product",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 440,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/6.jpg",
+				"alt": "Magazine app management"
+			}
+		]
+	},
+	{
+		"id": "science-publishing-workflow",
+		"title": "Publishing workflow map",
+		"type": "infographic",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Operations",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 450,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/8.jpg",
+				"alt": "Publishing workflow map"
+			}
+		]
+	},
+	{
+		"id": "science-production-scale",
+		"title": "Production scale",
+		"type": "infographic",
+		"client": "AAAS · Science Magazine",
+		"collection": "Science Magazine · Publishing",
+		"hat": "Operations",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 460,
+		"media": [
+			{
+				"src": "/portfolio-media/publishing-operations/9.jpg",
+				"alt": "Production scale"
+			}
+		]
 	}
 ]

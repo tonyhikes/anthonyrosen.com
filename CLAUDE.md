@@ -42,7 +42,7 @@ This is a **single-page application** with client-side view switching (not Astro
 
 - `/` or `/#home` - Home view (ManyHatsDeskHero + ImpactCharts + Experience)
 - `/#resume` - no view: opens the contact dialog as a resume request (Resume links in the nav, footer and metrics do the same)
-- `/#portfolio` - Portfolio view
+- `/#portfolio` - Portfolio view (the two-way index; `/#portfolio/<entry id>` opens one piece)
 - `/#styleguide` - Style guide view
 - `/#colophon` - Colophon view
 
@@ -77,6 +77,8 @@ Work entries come from Tony's shared portfolio repo, [tonyhikes/portfolio](https
 - `scripts/sync-portfolio.mjs personal` runs before `dev` and `build` (npm `predev`/`prebuild`). It clones the portfolio, validates it, and writes `src/data/portfolio.json` plus any media to `public/portfolio-media/` (gitignored).
 - `src/data/portfolio.json` is committed on purpose: if the portfolio can't be reached, the build uses the last saved copy. Don't edit it by hand; change the entry in the portfolio repo.
 - `src/data/portfolio.ts` holds the types and `workSamples`, which `/work-samples` renders.
+- The Portfolio view is `PortfolioIndex.astro` (mounted through `Portfolio.astro`): the "two-way index" design from Tony's Design canvas. Entries group by company (`collection`) or by type, show as a gallery or list, filter by search, and open a record panel with every image. Group names, two-letter rail labels and section lines live in `src/data/portfolio-groups.ts`, along with the map that keeps old `/#portfolio/<route>` links working.
+- Portfolio images are not in this repo; they come from the portfolio repo's `media/` at build time.
 - To work against a local checkout of the portfolio: `PORTFOLIO_DIR=../portfolio npm run dev`.
 - The sync script's master copy is `tools/sync-portfolio.mjs` in the portfolio repo. Keep this copy identical.
 
@@ -155,7 +157,8 @@ src/
 │   ├── versions/               # Archived homepage designs (see Version Archive)
 │   ├── ImpactCharts.astro      # Data visualization component
 │   ├── Experience.astro        # Work experience timeline
-│   ├── Portfolio.astro         # Portfolio view
+│   ├── Portfolio.astro         # Portfolio view (mounts PortfolioIndex.astro)
+│   ├── PortfolioIndex.astro    # Two-way index portfolio, fed by the shared portfolio
 │   ├── StyleGuide.astro        # Design system documentation
 │   ├── Colophon.astro          # Site credits
 │   ├── Navbar.astro            # Navigation (triggers view switching)

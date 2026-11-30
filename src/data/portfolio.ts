@@ -7,7 +7,7 @@
  */
 import data from "./portfolio.json";
 
-export type PortfolioMedia = { src: string; alt: string; kind?: "image" | "video" };
+export type PortfolioMedia = { src: string; alt: string; group?: string };
 
 export type PortfolioEntry = {
 	id: string;
@@ -16,6 +16,10 @@ export type PortfolioEntry = {
 	sites: string[];
 	order: number;
 	client?: string;
+	/** Group on the portfolio's "By company" view. */
+	collection?: string;
+	/** Which hat Tony wore. */
+	hat?: string;
 	year?: number;
 	url?: string;
 	role?: string;

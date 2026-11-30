@@ -1,0 +1,1443 @@
+---
+/**
+ * Portfolio · two-way index (app layout).
+ *
+ * Every entry from the shared portfolio, browsable two ways: by company
+ * (each entry's `collection`) or by type. A contents panel on the left folds
+ * to a rail, the main column switches between a gallery and a list, search
+ * filters both, and choosing a piece opens its record on the right with all
+ * of its images. `/#portfolio/<entry id>` opens a record directly.
+ *
+ * Everything is rendered here; the script only toggles attributes, filters,
+ * and fills the record panel from the JSON embedded below.
+ */
+import { portfolio, type PortfolioEntry } from "../data/portfolio";
+import {
+	companyGroups,
+	legacyRoutes,
+	legacySections,
+	typeGroups,
+	typeName,
+	type PortfolioGroupDef,
+} from "../data/portfolio-groups";
+
+const host = (url?: string) => {
+	if (!url) return "";
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return "";
+	}
+};
+
+const assetsText = (e: PortfolioEntry) => {
+	const n = e.media?.length ?? 0;
+	if (e.url) return "Live link";
+	if (n === 0) return "";
+	if (e.type === "presentation") return `${n} slides`;
+	return `${n} ${n === 1 ? "asset" : "assets"}`;
+};
+
+const companyDef = (key: string) =>
+	companyGroups.find((g) => g.key === key) ?? {
+		key,
+		label: key,
+		abbr: key.slice(0, 2).toUpperCase(),
+	};
+
+type Item = {
+	id: string;
+	title: string;
+	type: string;
+	typeLabel: string;
+	collection: string;
+	collectionLabel: string;
+	client: string;
+	year: string;
+	hat: string;
+	caption: string;
+	url: string;
+	host: string;
+	thumb: string;
+	thumbAlt: string;
+	assets: string;
+	media: { src: string; alt: string; group?: string }[];
+	search: string;
+};
+
+const items: Item[] = portfolio.map((e) => {
+	const collection = e.collection ?? "Other work";
+	const typeLabel = typeName[e.type] ?? e.type;
+	const caption = e.summary ?? e.role ?? "";
+	return {
+		id: e.id,
+		title: e.title,
+		type: e.type,
+		typeLabel,
+		collection,
+		collectionLabel: companyDef(collection).label,
+		client: e.client ?? "",
+		year: e.year ? String(e.year) : "",
+		hat: e.hat ?? "",
+		caption,
+		url: e.url ?? "",
+		host: host(e.url),
+		thumb: e.media?.[0]?.src ?? "",
+		thumbAlt: e.media?.[0]?.alt ?? "",
+		assets: assetsText(e),
+		media: e.media ?? [],
+		search: [e.title, typeLabel, collection, e.client, e.hat, caption, ...(e.tags ?? [])]
+			.filter(Boolean)
+			.join(" ")
+			.toLowerCase(),
+	};
+});
+
+type Section = PortfolioGroupDef & { id: string; items: Item[] };
+
+const slug = (s: string) =>
+	s
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+
+function buildSections(
+	mode: "company" | "type",
+	defs: PortfolioGroupDef[],
+	keyOf: (i: Item) => string,
+): Section[] {
+	const known = new Set(defs.map((d) => d.key));
+	const extra = [...new Set(items.map(keyOf))]
+		.filter((k) => !known.has(k))
+		.map((k) => ({ key: k, label: k, abbr: k.slice(0, 2).toUpperCase() }));
+	return [...defs, ...extra]
+		.map((d) => ({
+			...d,
+			id: `${mode}-${slug(d.key)}`,
+			items: items.filter((i) => keyOf(i) === d.key),
+		}))
+		.filter((s) => s.items.length > 0);
+}
+
+const modes = [
+	{
+		mode: "company" as const,
+		otherAxis: "Type",
+		sections: buildSections("company", companyGroups, (i) => i.collection),
+	},
+	{
+		mode: "type" as const,
+		otherAxis: "Company",
+		sections: buildSections("type", typeGroups, (i) => i.type),
+	},
+];
+
+const total = items.length;
+
+// Legacy section short links point at the company-mode section ids.
+const legacySectionIds = Object.fromEntries(
+	Object.entries(legacySections).map(([k, v]) => [k, `company-${slug(v)}`]),
+);
+
+const clientData = {
+	items: Object.fromEntries(items.map((i) => [i.id, i])),
+	legacyRoutes,
+	legacySections: legacySectionIds,
+};
+
+const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>`;
+---
+
+<div id="portfolio-view" class="hidden">
+	<div
+		class="pf-app"
+		data-pf-root
+		data-mode="company"
+		data-view="gallery"
+		data-toc="open"
+		data-sel="false"
+	>
+		<!-- Contents: open -->
+		<aside id="pf-toc" class="pf-toc pf-scroll" aria-label="Contents">
+			<div class="pf-toc-head">
+				<p class="pf-toc-title">Browse <span data-pf-shown>{total}</span> pieces</p>
+				<button
+					type="button"
+					class="pf-icon-btn"
+					aria-expanded="true"
+					aria-controls="pf-toc"
+					aria-label="Collapse contents"
+					data-pf-toc-toggle
+				>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+				</button>
+			</div>
+			<div role="group" aria-label="Organize by" class="pf-tabs">
+				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
+				<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
+			</div>
+			{
+				modes.map((m) => (
+					<nav aria-label={`Sections by ${m.mode}`} class="pf-toc-nav" data-for-mode={m.mode}>
+						{m.sections.map((s) => (
+							<div class="pf-group" data-pf-group={s.id}>
+								<div class="pf-line" data-current="false">
+									<a class="pf-line-link" href={`#${s.id}`} data-pf-jump={s.id}>
+										<span>{s.label}</span>
+										<span class="pf-count" data-pf-count={s.id}>
+											{s.items.length}
+										</span>
+									</a>
+									<button
+										type="button"
+										class="pf-chev"
+										aria-expanded="false"
+										aria-controls={`toc-${s.id}`}
+										aria-label={`Show ${s.label}`}
+										data-pf-chev={s.id}
+										data-label={s.label}
+										set:html={chevron}
+									/>
+								</div>
+								<ul id={`toc-${s.id}`} class="pf-toc-list" hidden>
+									{s.items.map((i) => (
+										<li data-pf-filter={i.id}>
+											<a class="pf-toc-item" href={`#portfolio/${i.id}`} data-pf-open={i.id}>
+												{i.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</nav>
+				))
+			}
+		</aside>
+
+		<!-- Contents: folded to a rail -->
+		<nav class="pf-rail pf-scroll" aria-label="Contents">
+			<button
+				type="button"
+				class="pf-icon-btn"
+				aria-expanded="false"
+				aria-controls="pf-toc"
+				aria-label="Expand contents"
+				data-pf-toc-toggle
+			>
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+			</button>
+			<button type="button" class="pf-rail-btn" aria-pressed="true" data-pf-mode="company">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-4h4v4"></path></svg>
+				Company
+			</button>
+			<button type="button" class="pf-rail-btn" aria-pressed="false" data-pf-mode="type">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
+				Type
+			</button>
+			<span class="pf-rail-rule" aria-hidden="true"></span>
+			{
+				modes.map((m) =>
+					m.sections.map((s) => (
+						<a
+							class="pf-rail-btn"
+							href={`#${s.id}`}
+							data-for-mode={m.mode}
+							data-pf-jump={s.id}
+							data-pf-group={s.id}
+							data-current="false"
+							title={s.label}
+							aria-label={`${s.label}, ${s.items.length} pieces`}
+						>
+							<span class="pf-abbr">{s.abbr}</span>
+							<span data-pf-count={s.id}>{s.items.length}</span>
+						</a>
+					)),
+				)
+			}
+		</nav>
+
+		<!-- Main column -->
+		<main class="pf-main pf-scroll" data-pf-main aria-labelledby="pf-title">
+			<div class="pf-intro">
+				<h1 id="pf-title" class="pf-display pf-h1">Every piece of work, in one place.</h1>
+				<p class="pf-lede">
+					Proposals, reports, decks, video, websites and more from ACR Electronics, Kepro,
+					Science and my own projects.
+				</p>
+			</div>
+
+			<div role="group" aria-label="Organize by" class="pf-tabs pf-tabs-mobile">
+				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
+				<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
+			</div>
+
+			<form role="search" class="pf-search" data-pf-search>
+				<div class="pf-search-field">
+					<label for="pf-q">Search</label>
+					<input id="pf-q" class="pf-field" type="search" placeholder="Try “infographic” or “Pfizer”" autocomplete="off" data-pf-q />
+				</div>
+				<div role="group" aria-label="Layout" class="pf-views">
+					<button type="button" class="pf-view" aria-pressed="true" aria-label="Gallery" data-pf-view="gallery">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
+					</button>
+					<button type="button" class="pf-view" aria-pressed="false" aria-label="List" data-pf-view="list">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"></path></svg>
+					</button>
+				</div>
+				<p class="pf-result" aria-live="polite" data-pf-result>{total} pieces, grouped by company</p>
+				<button type="button" class="pf-clear" data-pf-clear hidden>Clear</button>
+			</form>
+
+			{
+				modes.map((m) => (
+					<div data-for-mode={m.mode}>
+						{m.sections.map((s) => (
+							<section id={s.id} class="pf-section" data-pf-section={s.id} aria-labelledby={`${s.id}-h`}>
+								<div class="pf-section-head">
+									<h2 id={`${s.id}-h`} class="pf-display pf-h2">
+										{s.title ?? s.label}
+									</h2>
+									{s.line && <p class="pf-section-line">{s.line}</p>}
+								</div>
+								<div class="pf-list-head" aria-hidden="true">
+									<span />
+									<span>Title</span>
+									<span>{m.otherAxis}</span>
+									<span>Assets</span>
+								</div>
+								<ul class="pf-items">
+									{s.items.map((i) => (
+										<li data-pf-filter={i.id} data-search={i.search}>
+											<a
+												class="pf-card"
+												href={`#portfolio/${i.id}`}
+												data-pf-open={i.id}
+												aria-current="false"
+												aria-label={`${i.title}, ${i.typeLabel}, ${i.collectionLabel}`}
+											>
+												<span class="pf-thumb">
+													{i.thumb ? (
+														<img src={i.thumb} alt="" loading="lazy" decoding="async" />
+													) : (
+														<span class="pf-thumb-text">
+															<span class="pf-thumb-type">{i.typeLabel}</span>
+															{i.host && <span>{i.host}</span>}
+														</span>
+													)}
+												</span>
+												<span class="pf-card-title">{i.title}</span>
+												<span class="pf-card-meta">
+													{m.mode === "company" ? i.typeLabel : i.collectionLabel}
+													{i.assets && <span class="pf-card-assets"> · {i.assets}</span>}
+												</span>
+												<span class="pf-card-other">{m.mode === "company" ? i.typeLabel : i.collectionLabel}</span>
+												<span class="pf-card-assets-col">{i.assets || "—"}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
+						))}
+					</div>
+				))
+			}
+
+			<div class="pf-empty" data-pf-empty hidden>
+				<p class="pf-empty-title">No work matches that.</p>
+				<p>Try another word, or clear the search.</p>
+			</div>
+
+			<section class="pf-cta" aria-labelledby="pf-cta-h">
+				<div>
+					<h2 id="pf-cta-h" class="pf-display">Want to see something in more depth?</h2>
+					<p>I'm happy to walk through any piece on a call.</p>
+				</div>
+				<button type="button" class="pf-cta-btn" data-contact-dialog-open>Get in touch</button>
+			</section>
+		</main>
+
+		<!-- Record -->
+		<aside class="pf-record pf-scroll" aria-labelledby="pf-rec-h" data-pf-record hidden>
+			<div class="pf-record-top">
+				<p class="pf-record-sec" data-pf-rec="collection"></p>
+				<button type="button" class="pf-icon-btn pf-round" aria-label="Close" data-pf-close>
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+				</button>
+			</div>
+			<h2 id="pf-rec-h" class="pf-display pf-record-title" tabindex="-1" data-pf-rec="title"></h2>
+			<p class="pf-record-caption" data-pf-rec="caption"></p>
+			<a class="pf-record-live" data-pf-rec="url" target="_blank" rel="noopener noreferrer" hidden>
+				<span data-pf-rec="urlLabel"></span>
+				<span aria-hidden="true">↗</span>
+				<span class="sr-only">(opens in a new tab)</span>
+			</a>
+			<dl class="pf-record-facts" data-pf-rec="facts"></dl>
+			<div class="pf-record-media" data-pf-rec="media"></div>
+		</aside>
+	</div>
+	<script type="application/json" id="pf-data" set:html={JSON.stringify(clientData)} />
+</div>
+
+<style is:global>
+	.pf-app {
+		--pf-bg: #f3f1ec;
+		--pf-panel: #fbfaf7;
+		--pf-ink: #1b1d22;
+		--pf-muted: #4a4d55;
+		--pf-soft: #55585f;
+		--pf-line: #d9d5cc;
+		--pf-line-soft: #e3dfd6;
+		--pf-hover: #ebe8e1;
+		--pf-field: #c9c4b8;
+		--pf-thumb: #e3e0d8;
+		--pf-inverse: #f3f1ec;
+		--pf-inverse-muted: #c9c6bf;
+		display: flex;
+		margin-top: 4rem;
+		height: calc(100vh - 4rem);
+		height: calc(100dvh - 4rem);
+		min-height: 520px;
+		background: var(--pf-bg);
+		color: var(--pf-ink);
+		font-size: 16px;
+		line-height: 1.5;
+	}
+	.dark .pf-app {
+		--pf-bg: #14161a;
+		--pf-panel: #1b1e23;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #33363c;
+		--pf-line-soft: #2a2d33;
+		--pf-hover: #24272d;
+		--pf-field: #4a4d55;
+		--pf-thumb: #2a2d33;
+		--pf-inverse: #14161a;
+		--pf-inverse-muted: #4a4d55;
+	}
+	.pf-app a {
+		color: inherit;
+	}
+	.pf-display {
+		font-family: var(--font-display);
+		font-weight: 600;
+	}
+	.pf-scroll {
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--pf-field) transparent;
+	}
+	.pf-app :is(button, a, input):focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+
+	/* Mode-specific content */
+	.pf-app[data-mode="company"] [data-for-mode="type"],
+	.pf-app[data-mode="type"] [data-for-mode="company"] {
+		display: none !important;
+	}
+
+	/* Contents panel */
+	.pf-toc {
+		flex: 0 0 300px;
+		box-sizing: border-box;
+		padding: 16px 16px 24px;
+		border-right: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-rail {
+		display: none;
+		flex: 0 0 72px;
+		box-sizing: border-box;
+		padding: 16px 0;
+		border-right: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+	}
+	.pf-app[data-toc="closed"] .pf-toc {
+		display: none;
+	}
+	.pf-app[data-toc="closed"] .pf-rail {
+		display: flex;
+	}
+	.pf-toc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.pf-toc-title {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.pf-icon-btn {
+		flex: 0 0 auto;
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		border: 1.5px solid var(--pf-field);
+		background: transparent;
+		color: var(--pf-ink);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+	.pf-round {
+		border-radius: 999px;
+	}
+	.pf-tabs {
+		margin-top: 12px;
+		display: flex;
+		border-bottom: 1px solid var(--pf-line);
+	}
+	.pf-tab {
+		flex: 1 1 0;
+		min-height: 44px;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: none;
+		cursor: pointer;
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--pf-soft);
+	}
+	.pf-tab[aria-pressed="true"] {
+		color: var(--pf-ink);
+		border-bottom-color: var(--pf-ink);
+	}
+	.pf-tabs-mobile {
+		display: none;
+	}
+	.pf-toc-nav {
+		margin-top: 14px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.pf-line {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		border-radius: 10px;
+	}
+	.pf-line[data-current="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-inverse);
+	}
+	.pf-line:not([data-current="true"]):hover {
+		background: var(--pf-hover);
+	}
+	.pf-line-link {
+		flex: 1 1 auto;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		min-height: 44px;
+		padding: 0 4px 0 12px;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.pf-count {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--pf-soft);
+	}
+	.pf-line[data-current="true"] .pf-count {
+		color: var(--pf-inverse-muted);
+	}
+	.dark .pf-line[data-current="true"] .pf-count {
+		color: #55585f;
+	}
+	.pf-chev {
+		width: 36px;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 0;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+	}
+	.pf-chev svg {
+		transition: transform 160ms ease;
+	}
+	.pf-chev[aria-expanded="false"] svg {
+		transform: rotate(-90deg);
+	}
+	.pf-toc-list {
+		margin: 4px 0 8px;
+		padding: 0;
+		list-style: none;
+	}
+	.pf-toc-item {
+		display: block;
+		padding: 5px 12px 5px 24px;
+		font-size: 14px;
+		color: var(--pf-muted) !important;
+		text-decoration: none;
+		border-radius: 8px;
+	}
+	.pf-toc-item:hover {
+		color: var(--pf-ink) !important;
+		background: var(--pf-hover);
+	}
+	.pf-toc-item[aria-current="true"] {
+		color: var(--pf-ink) !important;
+		font-weight: 600;
+	}
+	.pf-rail-btn {
+		box-sizing: border-box;
+		width: 48px;
+		min-height: 44px;
+		border: 0;
+		border-radius: 10px;
+		background: none;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		font: inherit;
+		font-size: 10px;
+		font-weight: 600;
+		color: var(--pf-soft) !important;
+		text-decoration: none;
+	}
+	.pf-rail-btn[aria-pressed="true"],
+	.pf-rail-btn[data-current="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-inverse) !important;
+	}
+	.pf-abbr {
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+	.pf-rail-rule {
+		width: 32px;
+		border-top: 1px solid var(--pf-line);
+		margin: 6px 0;
+	}
+
+	/* Main column */
+	.pf-main {
+		flex: 1 1 auto;
+		min-width: 0;
+		box-sizing: border-box;
+		padding: 28px clamp(16px, 3vw, 40px) 96px;
+	}
+	.pf-intro {
+		max-width: 780px;
+	}
+	.pf-h1 {
+		margin: 0;
+		font-size: clamp(32px, 3.4vw, 44px);
+		line-height: 1.08;
+	}
+	.pf-lede {
+		margin: 10px 0 0;
+		font-size: 17px;
+		color: var(--pf-muted);
+	}
+	.pf-search {
+		margin-top: 20px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 16px;
+		align-items: flex-end;
+	}
+	.pf-search-field {
+		flex: 1 1 280px;
+		max-width: 520px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.pf-search-field label {
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.pf-field {
+		width: 100%;
+		font: inherit;
+		font-size: 15px;
+		min-height: 44px;
+		box-sizing: border-box;
+		border: 1.5px solid var(--pf-field);
+		border-radius: 10px;
+		background: var(--pf-panel);
+		color: var(--pf-ink);
+		padding: 0 14px;
+	}
+	.pf-views {
+		display: flex;
+		border: 1.5px solid var(--pf-field);
+		border-radius: 10px;
+		overflow: hidden;
+		background: var(--pf-panel);
+	}
+	.pf-view {
+		width: 44px;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		color: var(--pf-soft);
+	}
+	.pf-view[aria-pressed="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-inverse);
+	}
+	.pf-result {
+		margin: 0 0 10px;
+		font-size: 15px;
+		color: var(--pf-muted);
+	}
+	.pf-clear {
+		margin-bottom: 6px;
+		border: 0;
+		background: transparent;
+		padding: 0;
+		min-height: 32px;
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--pf-ink);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+	.pf-section {
+		padding-top: 40px;
+		scroll-margin-top: 8px;
+	}
+	.pf-section-head {
+		padding-bottom: 12px;
+		border-bottom: 1px solid var(--pf-line);
+	}
+	.pf-h2 {
+		margin: 0;
+		font-size: 28px;
+		line-height: 1.15;
+	}
+	.pf-section-line {
+		margin: 2px 0 0;
+		color: var(--pf-muted);
+	}
+
+	/* Gallery */
+	.pf-items {
+		margin: 18px 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+		gap: 24px 18px;
+	}
+	.pf-card {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		text-decoration: none;
+		scroll-margin-top: 16px;
+	}
+	.pf-card:focus-visible {
+		outline-offset: 4px !important;
+		border-radius: 12px;
+	}
+	.pf-thumb {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		margin-bottom: 8px;
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--pf-thumb);
+		border: 1px solid var(--pf-line-soft);
+		box-sizing: border-box;
+	}
+	.pf-thumb img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.pf-thumb-text {
+		position: absolute;
+		inset: 0;
+		padding: 14px;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 2px;
+		font-size: 13px;
+		color: var(--pf-muted);
+	}
+	.pf-thumb-type {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 22px;
+		line-height: 1.1;
+		color: var(--pf-ink);
+	}
+	.pf-card[aria-current="true"] .pf-thumb {
+		outline: 3px solid var(--pf-ink);
+		outline-offset: 3px;
+	}
+	.pf-card-title {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.pf-card-meta {
+		font-size: 14px;
+		color: var(--pf-soft);
+	}
+	.pf-card-other,
+	.pf-card-assets-col,
+	.pf-list-head {
+		display: none;
+	}
+
+	/* List */
+	.pf-app[data-view="list"] .pf-items {
+		display: block;
+		margin-top: 0;
+		border: 1px solid var(--pf-line);
+		border-top: 0;
+		border-radius: 0 0 12px 12px;
+		background: var(--pf-panel);
+		overflow: hidden;
+	}
+	.pf-app[data-view="list"] .pf-list-head,
+	.pf-app[data-view="list"] .pf-card {
+		display: grid;
+		grid-template-columns: 64px minmax(0, 2fr) minmax(0, 1fr) 90px;
+		gap: 16px;
+		align-items: center;
+		padding: 8px 14px;
+	}
+	.pf-app[data-view="list"] .pf-list-head {
+		margin-top: 14px;
+		padding: 10px 14px;
+		border: 1px solid var(--pf-line);
+		border-bottom: 0;
+		border-radius: 12px 12px 0 0;
+		background: var(--pf-panel);
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--pf-soft);
+	}
+	.pf-app[data-view="list"] .pf-card {
+		border-top: 1px solid var(--pf-line-soft);
+		font-size: 15px;
+	}
+	.pf-app[data-view="list"] .pf-card:hover,
+	.pf-app[data-view="list"] .pf-card[aria-current="true"] {
+		background: var(--pf-hover);
+	}
+	.pf-app[data-view="list"] .pf-thumb {
+		width: 64px;
+		height: 48px;
+		aspect-ratio: auto;
+		margin: 0;
+		border-radius: 6px;
+		outline: none !important;
+	}
+	.pf-app[data-view="list"] .pf-thumb-text {
+		padding: 4px;
+		justify-content: center;
+		align-items: center;
+	}
+	.pf-app[data-view="list"] .pf-thumb-text > :not(.pf-thumb-type) {
+		display: none;
+	}
+	.pf-app[data-view="list"] .pf-thumb-type {
+		font-family: inherit;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--pf-muted);
+	}
+	.pf-app[data-view="list"] .pf-card-title {
+		font-size: 15px;
+	}
+	.pf-app[data-view="list"] .pf-card-meta {
+		display: none;
+	}
+	.pf-app[data-view="list"] .pf-card-other,
+	.pf-app[data-view="list"] .pf-card-assets-col {
+		display: block;
+		color: var(--pf-muted);
+	}
+
+	.pf-empty {
+		margin-top: 40px;
+		padding: 40px;
+		border: 1px dashed var(--pf-field);
+		border-radius: 16px;
+		text-align: center;
+		color: var(--pf-muted);
+	}
+	.pf-empty p {
+		margin: 6px 0 0;
+	}
+	.pf-empty .pf-empty-title {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--pf-ink);
+	}
+	.pf-cta {
+		margin-top: 64px;
+		padding: 26px 30px;
+		border-radius: 16px;
+		background: #1b1d22;
+		color: #f3f1ec;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 32px;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.dark .pf-cta {
+		background: #24272d;
+	}
+	.pf-cta h2 {
+		margin: 0;
+		font-size: 24px;
+	}
+	.pf-cta p {
+		margin: 6px 0 0;
+		color: #c9c6bf;
+	}
+	.pf-cta-btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		padding: 0 22px;
+		border: 0;
+		border-radius: 999px;
+		background: #f3f1ec;
+		color: #1b1d22;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.pf-cta-btn:focus-visible {
+		outline-color: #f3f1ec !important;
+	}
+
+	/* Record panel */
+	.pf-record {
+		flex: 0 0 400px;
+		box-sizing: border-box;
+		padding: 20px 24px 32px;
+		border-left: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-record[hidden] {
+		display: none;
+	}
+	.pf-record-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.pf-record-sec {
+		margin: 0;
+		font-size: 13px;
+		color: var(--pf-soft);
+	}
+	.pf-record-title {
+		margin: 12px 0 0;
+		font-size: 26px;
+		line-height: 1.2;
+		outline: none;
+	}
+	.pf-record-caption {
+		margin: 8px 0 0;
+		color: var(--pf-muted);
+	}
+	.pf-record-caption:empty {
+		display: none;
+	}
+	.pf-record-live {
+		margin-top: 16px;
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 44px;
+		align-items: center;
+		padding: 0 12px;
+		border-radius: 10px;
+		border: 1px solid var(--pf-line);
+		text-decoration: none;
+		font-size: 15px;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+	.pf-record-live[hidden] {
+		display: none;
+	}
+	.pf-record-live:hover {
+		background: var(--pf-hover);
+	}
+	.pf-record-facts {
+		margin: 20px 0 0;
+		display: grid;
+		grid-template-columns: 96px 1fr;
+		gap: 10px 12px;
+		font-size: 15px;
+		border-top: 1px solid var(--pf-line-soft);
+		padding-top: 16px;
+	}
+	.pf-record-facts dt {
+		color: var(--pf-soft);
+	}
+	.pf-record-facts dd {
+		margin: 0;
+	}
+	.pf-record-media {
+		margin-top: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.pf-record-media h3 {
+		margin: 12px 0 0;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--pf-soft);
+	}
+	.pf-record-media a {
+		display: block;
+		border-radius: 10px;
+		overflow: hidden;
+		border: 1px solid var(--pf-line-soft);
+		background: var(--pf-thumb);
+	}
+	.pf-record-media img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Narrower windows: the record floats over the page */
+	@media (max-width: 1099px) {
+		.pf-record {
+			position: fixed;
+			z-index: 40;
+			top: 4rem;
+			right: 0;
+			bottom: 0;
+			width: min(420px, 100%);
+			box-shadow: -16px 0 40px rgb(0 0 0 / 0.16);
+		}
+	}
+
+	/* Phones: one column, the page scrolls as usual */
+	@media (max-width: 719px) {
+		.pf-app {
+			display: block;
+			height: auto;
+			min-height: 0;
+		}
+		.pf-toc,
+		.pf-rail,
+		.pf-app[data-toc="closed"] .pf-rail {
+			display: none;
+		}
+		.pf-tabs-mobile {
+			display: flex;
+			margin-top: 20px;
+		}
+		.pf-main {
+			overflow: visible;
+			padding: 24px 16px 64px;
+		}
+		.pf-items {
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 20px 14px;
+		}
+		.pf-app[data-view="list"] .pf-list-head,
+		.pf-app[data-view="list"] .pf-card {
+			grid-template-columns: 56px minmax(0, 1fr);
+		}
+		.pf-app[data-view="list"] .pf-list-head span:nth-child(n + 3),
+		.pf-app[data-view="list"] .pf-card-other,
+		.pf-app[data-view="list"] .pf-card-assets-col {
+			display: none;
+		}
+		.pf-app[data-view="list"] .pf-thumb {
+			width: 56px;
+			height: 42px;
+		}
+		.pf-record {
+			width: 100%;
+			border-left: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pf-chev svg {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type ClientItem = {
+		id: string;
+		title: string;
+		typeLabel: string;
+		collection: string;
+		collectionLabel: string;
+		client: string;
+		year: string;
+		hat: string;
+		caption: string;
+		url: string;
+		host: string;
+		type: string;
+		assets: string;
+		media: { src: string; alt: string; group?: string }[];
+	};
+	type ClientData = {
+		items: Record<string, ClientItem>;
+		legacyRoutes: Record<string, string>;
+		legacySections: Record<string, string>;
+	};
+
+	function initPortfolioIndex() {
+		const root = document.querySelector<HTMLElement>("[data-pf-root]");
+		const dataEl = document.getElementById("pf-data");
+		if (!root || !dataEl || root.dataset.ready === "true") return;
+		root.dataset.ready = "true";
+
+		const data = JSON.parse(dataEl.textContent || "{}") as ClientData;
+		const main = root.querySelector<HTMLElement>("[data-pf-main]")!;
+		const record = root.querySelector<HTMLElement>("[data-pf-record]")!;
+		const input = root.querySelector<HTMLInputElement>("[data-pf-q]")!;
+		const resultEl = root.querySelector<HTMLElement>("[data-pf-result]")!;
+		const clearBtn = root.querySelector<HTMLButtonElement>("[data-pf-clear]")!;
+		const emptyEl = root.querySelector<HTMLElement>("[data-pf-empty]")!;
+		const total = Object.keys(data.items).length;
+		const $$ = (sel: string): HTMLElement[] =>
+			Array.from(root.querySelectorAll<HTMLElement>(sel));
+
+		const state = {
+			mode: "company" as "company" | "type",
+			view: "gallery" as "gallery" | "list",
+			sel: null as string | null,
+			pref: null as null | "open" | "closed",
+			spy: null as string | null,
+			pinned: {} as Record<string, boolean>,
+		};
+		const narrowMq = window.matchMedia("(max-width: 1099px)");
+		const phoneMq = window.matchMedia("(max-width: 719px)");
+
+		const visibleSections = () =>
+			$$(`[data-for-mode="${state.mode}"] [data-pf-section]`).filter((s) => !s.hidden);
+
+		// Contents panel opens or folds itself: it folds to a rail when a record
+		// is open or the window is narrow. The arrow overrides that until the
+		// record or window size changes.
+		function applyToc() {
+			const auto = !(state.sel !== null || narrowMq.matches);
+			const open = state.pref === null ? auto : state.pref === "open";
+			root!.dataset.toc = open ? "open" : "closed";
+		}
+
+		function applySpy() {
+			const sections = visibleSections();
+			const spyId = sections.some((s) => s.id === state.spy)
+				? state.spy
+				: (sections[0]?.id ?? null);
+			$$("[data-pf-group]").forEach((g) => {
+				const id = g.dataset.pfGroup!;
+				const current = id === spyId ? "true" : "false";
+				const line = g.querySelector<HTMLElement>(".pf-line");
+				if (line) line.dataset.current = current;
+				else g.dataset.current = current;
+				if (g.matches(".pf-rail-btn")) {
+					if (current === "true") g.setAttribute("aria-current", "true");
+					else g.removeAttribute("aria-current");
+				}
+				const chev = g.querySelector<HTMLButtonElement>("[data-pf-chev]");
+				const list = g.querySelector<HTMLElement>(".pf-toc-list");
+				if (chev && list) {
+					const pin = state.pinned[id];
+					const open = pin === undefined ? id === spyId : pin;
+					list.hidden = !open;
+					chev.setAttribute("aria-expanded", String(open));
+					chev.setAttribute("aria-label", `${open ? "Hide" : "Show"} ${chev.dataset.label}`);
+				}
+			});
+		}
+
+		function applyFilter() {
+			const needle = input!.value.trim().toLowerCase();
+			let shown = 0;
+			$$("[data-pf-filter][data-search]").forEach((li) => {
+				const match = !needle || (li.dataset.search ?? "").includes(needle);
+				li.hidden = !match;
+			});
+			const matching: Set<string> = new Set();
+			Object.values(data.items).forEach((it) => {
+				const sel = `[data-for-mode="company"] [data-pf-filter="${it.id}"][data-search]`;
+				const li = root!.querySelector<HTMLElement>(sel);
+				if (li && !li.hidden) matching.add(it.id);
+			});
+			shown = matching.size;
+			$$("[data-pf-filter]:not([data-search])").forEach((li) => {
+				li.hidden = !matching.has(li.dataset.pfFilter!);
+			});
+			$$("[data-pf-section]").forEach((sec) => {
+				const n = sec.querySelectorAll("[data-pf-filter]:not([hidden])").length;
+				sec.hidden = n === 0;
+				$$(`[data-pf-count="${sec.id}"]`).forEach((c) => (c.textContent = String(n)));
+				$$(`[data-pf-group="${sec.id}"]`).forEach((g) => (g.hidden = n === 0));
+			});
+			$$("[data-pf-shown]").forEach((el) => (el.textContent = String(shown)));
+			emptyEl!.hidden = shown !== 0;
+			clearBtn!.hidden = !needle;
+			resultEl!.textContent = needle
+				? `${shown} of ${total} pieces match “${input!.value.trim()}”`
+				: `${total} pieces, grouped by ${state.mode}`;
+			applySpy();
+		}
+
+		function setMode(mode: "company" | "type") {
+			state.mode = mode;
+			state.spy = null;
+			state.pinned = {};
+			root!.dataset.mode = mode;
+			$$("[data-pf-mode]").forEach((b) =>
+				b.setAttribute("aria-pressed", String(b.dataset.pfMode === mode)),
+			);
+			applyFilter();
+		}
+
+		function setView(view: "gallery" | "list") {
+			state.view = view;
+			root!.dataset.view = view;
+			$$("[data-pf-view]").forEach((b) =>
+				b.setAttribute("aria-pressed", String(b.dataset.pfView === view)),
+			);
+		}
+
+		function el(tag: string, text?: string): HTMLElement {
+			const node = document.createElement(tag);
+			if (text !== undefined) node.textContent = text;
+			return node;
+		}
+
+		function fillRecord(it: ClientItem) {
+			const q = (k: string) => record.querySelector<HTMLElement>(`[data-pf-rec="${k}"]`)!;
+			q("collection").textContent = it.collectionLabel;
+			q("title").textContent = it.title;
+			q("caption").textContent = it.caption;
+			const live = q("url") as HTMLAnchorElement;
+			live.hidden = !it.url;
+			if (it.url) {
+				live.href = it.url;
+				q("urlLabel").textContent = it.host ? `View on ${it.host}` : "View it live";
+			}
+			const facts = q("facts");
+			facts.replaceChildren();
+			const rows: [string, string][] = [
+				["Type", it.typeLabel],
+				["Client", it.client],
+				["Year", it.year],
+				["Hat", it.hat],
+				["Assets", it.url ? "" : it.assets],
+			];
+			rows
+				.filter(([, v]) => v)
+				.forEach(([k, v]) => {
+					facts.append(el("dt", k), el("dd", v));
+				});
+			const media = q("media");
+			media.replaceChildren();
+			let lastGroup: string | undefined;
+			it.media.forEach((m) => {
+				if (m.group && m.group !== lastGroup) media.append(el("h3", m.group));
+				lastGroup = m.group;
+				const a = el("a") as HTMLAnchorElement;
+				a.href = m.src;
+				a.target = "_blank";
+				a.rel = "noopener";
+				a.setAttribute("aria-label", `${m.alt} (full size, opens in a new tab)`);
+				const img = el("img") as HTMLImageElement;
+				img.src = m.src;
+				img.alt = m.alt;
+				img.loading = "lazy";
+				img.decoding = "async";
+				a.append(img);
+				media.append(a);
+			});
+			record.scrollTop = 0;
+		}
+
+		function select(id: string | null, opts: { push?: boolean; focus?: boolean } = {}) {
+			const it = id ? data.items[id] : undefined;
+			state.sel = it ? it.id : null;
+			state.pref = null;
+			root!.dataset.sel = String(!!it);
+			$$("[data-pf-open]").forEach((a) =>
+				a.setAttribute("aria-current", String(a.dataset.pfOpen === state.sel)),
+			);
+			if (it) {
+				fillRecord(it);
+				record.hidden = false;
+				state.spy = state.mode === "company" ? `company-${slugify(it.collection)}` : `type-${slugify(it.type)}`;
+				const heading = record.querySelector<HTMLElement>("[data-pf-rec='title']");
+				if (opts.focus && heading) heading.focus();
+			} else {
+				record.hidden = true;
+			}
+			if (opts.push) {
+				const base = `${window.location.pathname}${window.location.search}`;
+				history.pushState(null, "", `${base}#portfolio${it ? `/${it.id}` : ""}`);
+			}
+			applyToc();
+			applySpy();
+		}
+
+		function slugify(s: string) {
+			return s
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.replace(/^-|-$/g, "");
+		}
+
+		function jumpTo(sectionId: string) {
+			const target = document.getElementById(sectionId);
+			if (!target) return;
+			state.spy = sectionId;
+			applySpy();
+			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+		}
+
+		// Clicks
+		root.addEventListener("click", (event) => {
+			const t = event.target as Element;
+			const open = t.closest<HTMLElement>("[data-pf-open]");
+			if (open) {
+				event.preventDefault();
+				select(open.dataset.pfOpen!, { push: true, focus: true });
+				return;
+			}
+			const jump = t.closest<HTMLElement>("[data-pf-jump]");
+			if (jump) {
+				event.preventDefault();
+				jumpTo(jump.dataset.pfJump!);
+				return;
+			}
+			const chev = t.closest<HTMLElement>("[data-pf-chev]");
+			if (chev) {
+				const id = chev.dataset.pfChev!;
+				state.pinned[id] = chev.getAttribute("aria-expanded") !== "true";
+				applySpy();
+				return;
+			}
+			const mode = t.closest<HTMLElement>("[data-pf-mode]");
+			if (mode) return setMode(mode.dataset.pfMode as "company" | "type");
+			const view = t.closest<HTMLElement>("[data-pf-view]");
+			if (view) return setView(view.dataset.pfView as "gallery" | "list");
+			if (t.closest("[data-pf-toc-toggle]")) {
+				state.pref = root!.dataset.toc === "open" ? "closed" : "open";
+				applyToc();
+				return;
+			}
+			if (t.closest("[data-pf-close]")) {
+				const id = state.sel;
+				select(null, { push: true });
+				const card = id
+					? root!.querySelector<HTMLElement>(`[data-for-mode="${state.mode}"] [data-pf-open="${id}"]`)
+					: null;
+				if (card) card.focus();
+				return;
+			}
+			if (t.closest("[data-pf-clear]")) {
+				input!.value = "";
+				applyFilter();
+				input!.focus();
+			}
+		});
+
+		root.querySelector("[data-pf-search]")?.addEventListener("submit", (e) => e.preventDefault());
+		input.addEventListener("input", applyFilter);
+
+		root.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && state.sel && record.contains(event.target as Node)) {
+				const close = root!.querySelector<HTMLButtonElement>("[data-pf-close]");
+				if (close) close.click();
+			}
+		});
+
+		// Keep the contents in step with the section in view.
+		const onScroll = () => {
+			const scroller = phoneMq.matches ? null : main;
+			const top = (scroller ? scroller.getBoundingClientRect().top : 64) + 96;
+			let cur: string | null = null;
+			visibleSections().forEach((s) => {
+				if (s.getBoundingClientRect().top <= top) cur = s.id;
+			});
+			if (cur && cur !== state.spy) {
+				state.spy = cur;
+				applySpy();
+			}
+		};
+		main.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("scroll", onScroll, { passive: true });
+		narrowMq.addEventListener("change", () => {
+			state.pref = null;
+			applyToc();
+		});
+
+		// Deep links: #portfolio/<id>, old #portfolio/<route>, and #publishing etc.
+		function fromLocation() {
+			const hash = window.location.hash.replace(/^#/, "");
+			const [route, rest] = hash.split("/");
+			if (route === "portfolio") {
+				const id = rest ? (data.items[rest] ? rest : data.legacyRoutes[rest]) : null;
+				if (id !== (state.sel ?? null)) select(id && data.items[id] ? id : null);
+			} else if (data.legacySections[route]) {
+				select(null);
+				setMode("company");
+				requestAnimationFrame(() => jumpTo(data.legacySections[route]));
+			}
+		}
+		window.addEventListener("popstate", fromLocation);
+
+		applyFilter();
+		applyToc();
+		fromLocation();
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initPortfolioIndex);
+	} else {
+		initPortfolioIndex();
+	}
+</script>
