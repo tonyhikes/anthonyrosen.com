@@ -487,14 +487,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		display: none !important;
 	}
 
-	/* The app runs edge to edge, so the site navbar does too while it shows:
-	   the logo lines up with the contents panel instead of floating inset. */
-	html:has(#portfolio-view:not(.hidden)) body > nav > div {
-		max-width: none;
-		padding-left: 16px;
-		padding-right: 16px;
-	}
-
 	/* Contents panel */
 	.pf-app {
 		position: relative;
@@ -561,12 +553,18 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		color: var(--pf-ink);
 		background: var(--pf-hover);
 	}
+	/* The head stays at the top of the open panel, under the panel button,
+	   while the contents scroll beneath it. */
 	.pf-toc-head {
+		position: sticky;
+		z-index: 2;
+		top: -16px;
 		display: flex;
 		align-items: center;
-		min-height: 44px;
-		margin-top: 4px;
-		padding-left: 50px;
+		min-height: 72px; /* 20px above + the 44px button row + 8px below */
+		margin: -16px -16px 0;
+		padding: 20px 16px 8px 66px;
+		background: var(--pf-panel);
 	}
 	.pf-toc-title {
 		margin: 0;
