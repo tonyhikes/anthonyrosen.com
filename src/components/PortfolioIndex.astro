@@ -538,10 +538,12 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	}
 	/* A quiet, borderless icon (like Notion's), set lower than the logo so
 	   the two don't read as a stacked pair of boxes. */
+	/* The panel button sits at the top of the page and scrolls away with it.
+	   While the panel is open, it moves into the panel's head (same spot),
+	   so it stays with the panel instead of floating on its own. */
 	.pf-dock {
-		position: sticky;
+		position: relative;
 		z-index: 25;
-		top: 4rem;
 		align-self: flex-start;
 		width: 0;
 		height: 0;
@@ -569,6 +571,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		z-index: 2;
 		top: -16px;
 		display: flex;
+		/* The panel button lives here while the panel is open */
 		align-items: center;
 		min-height: 72px; /* 20px above + the 44px button row + 8px below */
 		margin: -16px -16px 0;
@@ -1843,12 +1846,21 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (narrowMq.matches) return false;
 			return state.pref === null ? true : state.pref === "open";
 		}
+		const dock = root.querySelector<HTMLElement>(".pf-dock")!;
+		const tocHead = root.querySelector<HTMLElement>(".pf-toc-head")!;
 		function applyToc() {
 			const pinned = isPinned();
 			if (pinned) state.floating = false;
 			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
 			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
 			if (menu) {
+				// Open: the button rides in the panel's head. Otherwise: the top of the page.
+				const home = pinned ? tocHead : dock;
+				if (menu.parentElement !== home) {
+					const hadFocus = document.activeElement === menu;
+					home.prepend(menu);
+					if (hadFocus) menu.focus({ preventScroll: true });
+				}
 				const shown = pinned || state.floating;
 				const label = pinned ? "Hide contents" : shown ? "Keep contents open" : "Show contents";
 				menu.setAttribute("aria-expanded", String(shown));
