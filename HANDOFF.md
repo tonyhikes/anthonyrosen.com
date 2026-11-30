@@ -15,17 +15,16 @@ Tony Rosen's personal site, anthonyrosen.com (Astro 5 on Vercel). See `CLAUDE.md
 
 ## Where work stopped
 
-The two-way index is built and checked at desktop and phone widths, in light and dark.
+The public `tonyhikes/portfolio` repo exists and holds the content (pushed 2026-11-30). The two-way index is built and checked at desktop and phone widths, in light and dark.
 
 ## Next steps
 
-1. Tony creates the public `tonyhikes/portfolio` repo; push the prepared content into it. Until then, preview builds have no portfolio images.
-2. Tony reviews the preview and approves the new copy (section lines for Writing and Social, the intro line).
-3. Merge, then add the Vercel deploy hook to the portfolio repo's secrets so content pushes rebuild the site.
+1. Tony reviews the preview and approves the new copy (section lines for Writing and Social, the intro line).
+2. Merge, then add the Vercel deploy hook to the portfolio repo's secrets so content pushes rebuild the site.
 
 ## Waiting on Tony
 
-- Creating the `portfolio` repo, reviewing the preview, and approving the merge.
+- Reviewing the preview and approving the merge.
 
 ## Watch out for
 
