@@ -35,3 +35,6 @@ AGENTS.md
 
 # jetbrains setting folder
 .idea/
+
+# Media copied in from the shared portfolio at build time (scripts/sync-portfolio.mjs)
+public/portfolio-media/

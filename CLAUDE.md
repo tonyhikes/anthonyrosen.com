@@ -70,6 +70,16 @@ Past homepage designs are kept as previewable archives so they stay one click aw
 - **Switcher:** archived previews hide the site navbar (`Layout` `hideNav`) and render `VersionSwitcher.astro` as a fixed header, to jump between versions (including back to the live site) or to the gallery. The version list lives in `src/data/site-versions.ts`, shared by the gallery and the switcher.
 - Adding a version: drop its component(s) under `src/components/versions/`, add a `src/pages/versions/<slug>.astro` route (`noindex`, `hideNav`, and `<VersionSwitcher current="<key>" />`), and add an entry to `src/data/site-versions.ts`.
 
+### Shared Portfolio
+
+Work entries come from Tony's shared portfolio repo, [tonyhikes/portfolio](https://github.com/tonyhikes/portfolio), which also feeds tonyissolid.com. Each entry is one JSON file with a `sites` list; this site shows the ones marked `personal`.
+
+- `scripts/sync-portfolio.mjs personal` runs before `dev` and `build` (npm `predev`/`prebuild`). It clones the portfolio, validates it, and writes `src/data/portfolio.json` plus any media to `public/portfolio-media/` (gitignored).
+- `src/data/portfolio.json` is committed on purpose: if the portfolio can't be reached, the build uses the last saved copy. Don't edit it by hand; change the entry in the portfolio repo.
+- `src/data/portfolio.ts` holds the types and `workSamples`, which `/work-samples` renders.
+- To work against a local checkout of the portfolio: `PORTFOLIO_DIR=../portfolio npm run dev`.
+- The sync script's master copy is `tools/sync-portfolio.mjs` in the portfolio repo. Keep this copy identical.
+
 ### Performance Optimizations
 
 The site is optimized for fast loading and excellent Core Web Vitals scores:

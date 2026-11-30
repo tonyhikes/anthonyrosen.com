@@ -3,13 +3,16 @@
 	"type": "module",
 	"version": "0.0.1",
 	"scripts": {
+		"predev": "node scripts/sync-portfolio.mjs personal",
 		"dev": "astro dev",
+		"prebuild": "node scripts/sync-portfolio.mjs personal",
 		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro",
 		"lint": "ESLINT_USE_FLAT_CONFIG=false eslint .",
 		"test:contact": "node --test api/contact.test.ts",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"portfolio:sync": "node scripts/sync-portfolio.mjs personal"
 	},
 	"dependencies": {
 		"@astrojs/check": "^0.9.5",

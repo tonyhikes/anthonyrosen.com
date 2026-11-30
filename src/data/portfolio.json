@@ -1,0 +1,157 @@
+[
+	{
+		"id": "alz-amateurs-newsletter",
+		"title": "Newsletter: Alzheimer's for Amateurs",
+		"type": "newsletter",
+		"client": "Alzheimer's for Amateurs",
+		"url": "https://newsletter.alzamateurs.com/p/the-brains-cleanup-crew-is-becoming",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 10
+	},
+	{
+		"id": "alz-amateurs-how-its-made",
+		"title": "Website: Alzheimer's for Amateurs, how it's made",
+		"type": "website",
+		"client": "Alzheimer's for Amateurs",
+		"url": "https://alzamateurs.com/how-its-made/",
+		"role": "Designed and built, with Claude Code, the AI research system behind the newsletter, plus the editorial tool I publish it from.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 20
+	},
+	{
+		"id": "bivy-marketing-site",
+		"title": "Website: Bivy marketing site",
+		"type": "website",
+		"client": "ACR Electronics · Bivy",
+		"url": "https://bivystick.com/case-study/motocross-legend-ricky-carmichael-relies-on-acr-bivy-stick-for-seamless-communication-and-tracking-during-epic-summer-adventure-ride/",
+		"role": "Built the customer-focused marketing site from scratch: case studies, product pages, blog, and landing pages.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 30
+	},
+	{
+		"id": "bivy-smartphone-blog-post",
+		"title": "Blog post: Why your smartphone can’t replace a dedicated satellite communicator for the outdoors",
+		"type": "blog-post",
+		"client": "ACR Electronics · Bivy",
+		"url": "https://bivystick.com/why-your-smartphone-cant-replace-a-dedicated-satellite-communicator-for-the-outdoors/",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 40
+	},
+	{
+		"id": "bivy-social-post",
+		"title": "Social post",
+		"type": "social",
+		"url": "https://www.instagram.com/p/C_vNEXpzWVm/?utm_source=ig_web_copy_link&stkn=NTc4MTIwNjQ2YQ==",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 50
+	},
+	{
+		"id": "bivy-influencer-heykiera",
+		"title": "Influencer post with @heykiera_",
+		"type": "social",
+		"url": "https://www.instagram.com/reel/DAtzoQos6bq/?utm_source=ig_web_copy_link&stkn=NTc4MTIwNjQ2YQ==",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 60
+	},
+	{
+		"id": "bivy-video-post",
+		"title": "Video post",
+		"type": "social",
+		"url": "https://www.instagram.com/reel/DFstRNmvY7p/?utm_source=ig_web_button_share_sheet&stkn=MzRlODBiNWFlZA==",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 70
+	},
+	{
+		"id": "founder-story-video",
+		"title": "Video: Founder story video campaign",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=t1SF230evEE",
+		"role": "Planned the shoot and logistics, managed the video editor, and ran the launch and ad campaign.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 80
+	},
+	{
+		"id": "user-interview-video",
+		"title": "Video: User interview success story",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=s-rOd9A_b70",
+		"role": "Planned the shoot: scripts, logistics, and location.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 90
+	},
+	{
+		"id": "social-short-video",
+		"title": "Video: Social media short",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=soiWN_O5cGE",
+		"role": "Planned the shoot: scripts, logistics, and location.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 100
+	},
+	{
+		"id": "tutorial-video",
+		"title": "Video: Tutorial",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=TJ4bDq5koCA",
+		"role": "Wrote the script, edited, built the animations, and hired the voice artist.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 110
+	},
+	{
+		"id": "product-explainer-video",
+		"title": "Video: Low-budget product explainer",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=SFT6xyyUnPo",
+		"role": "New product explainer on a very low budget. Wrote the script, produced the main and feature animations, edited, and cast the voice actor.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 120
+	},
+	{
+		"id": "3d-product-visualization",
+		"title": "Video: 3D product visualization",
+		"type": "video",
+		"url": "https://www.youtube.com/watch?v=ynfIxBByr5o",
+		"role": "Directed the 3D product visualization and wrote the storyboard.",
+		"tags": [],
+		"sites": [
+			"personal"
+		],
+		"order": 130
+	}
+]
