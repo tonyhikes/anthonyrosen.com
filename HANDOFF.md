@@ -17,7 +17,7 @@ Tony Rosen's personal site, anthonyrosen.com (Astro 5 on Vercel). See `CLAUDE.md
 ## How the career pages work
 
 - One route, `src/pages/career/[slug].astro`, builds all three pages from `src/data/career.ts` (all copy, facts, hat colors, outcomes, case studies, and which portfolio pieces show under each hat).
-- Order on the page: breadcrumb (Home / Career / job ▾, a quiet menu of the other career pages), intro with metadata facts and a featured image, the hat tabs (not sticky), then Case studies, "Work at <company>" (ending in a two-card-wide "it's all in the portfolio" card) and the next-career link. No dates in the overline or menus (Tony).
+- Order on the page: breadcrumb (Home / Career / job ▾, a quiet menu of the other career pages), intro with metadata facts and a featured image, the hat tabs (not sticky), then Case studies, "Work at <company>", the portfolio banner and the next-career link. No dates in the overline or menus (Tony).
 - Only "What I did", Result and Outcomes change with the hat tab (Tony): `CareerWork.astro` `part="outcomes"` renders one block per hat (`data-hat-copy`) in `CareerHats`' slot. Case studies and the gallery (`part="work"`) are the same for every tab.
 - The gallery is every piece listed under any hat, from the shared portfolio (`portfolio.json`) by entry id, with type filters; each piece opens in the portfolio (`/#portfolio/<id>`).
 - Case studies open in place (`<details>`), with the situation, what Tony did and the result.

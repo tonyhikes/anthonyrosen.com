@@ -161,13 +161,6 @@ const note = (entry: PortfolioEntry) => {
 							</li>
 						);
 					})}
-					<li class="cw-more-card">
-						<a href="/#portfolio">
-							<span class="cw-more-title">{career.banner.title}</span>
-							<span class="cw-more-line">{career.banner.line}</span>
-							<span class="cw-more-cta">{career.banner.cta} →</span>
-						</a>
-					</li>
 				</ul>
 			</section>
 		</div>
@@ -452,7 +445,7 @@ const note = (entry: PortfolioEntry) => {
 
 	/* ---- gallery ---- */
 	.cw-gallery {
-		padding: 56px 0 72px;
+		padding: 56px 0 24px;
 	}
 
 	.cw-gallery-head {
@@ -554,63 +547,6 @@ const note = (entry: PortfolioEntry) => {
 		font-weight: 600;
 		font-size: 22px;
 		color: var(--muted);
-	}
-
-	/* the last card, two cards wide: everything else is in the portfolio */
-	.cw-more-card {
-		grid-column: span 2;
-	}
-
-	.cw-more-card a {
-		box-sizing: border-box;
-		height: 100%;
-		min-height: 220px;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		gap: 10px;
-		padding: clamp(24px, 3vw, 36px);
-		border-radius: 18px;
-		background: var(--card);
-		border: 1px solid var(--rule);
-		color: var(--ink);
-		text-decoration: none;
-	}
-
-	.cw-more-card a:hover {
-		background: var(--hover);
-	}
-
-	.cw-more-card a:focus-visible {
-		outline: 3px solid var(--ink);
-		outline-offset: 3px;
-	}
-
-	.cw-more-title {
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: 28px;
-		line-height: 1.2;
-	}
-
-	.cw-more-line {
-		color: var(--muted);
-	}
-
-	.cw-more-cta {
-		margin-top: 8px;
-		font-weight: 600;
-	}
-
-	.cw-more-card a:hover .cw-more-cta {
-		text-decoration: underline;
-		text-underline-offset: 4px;
-	}
-
-	@media (max-width: 600px) {
-		.cw-more-card {
-			grid-column: auto;
-		}
 	}
 
 	.cw-gallery .cw-tag {
