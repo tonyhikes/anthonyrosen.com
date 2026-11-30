@@ -188,16 +188,24 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		data-toc="open"
 		data-sel="false"
 	>
+		<!-- The one contents button. It sits in the same spot whether the
+		     contents are folded into the rail, floating or docked. -->
+		<button
+			type="button"
+			class="pf-icon-btn pf-panel-btn"
+			aria-expanded="true"
+			aria-controls="pf-toc"
+			aria-label="Hide contents"
+			title="Hide contents"
+			data-pf-menu
+		>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg>
+		</button>
+
 		<!-- Contents: open -->
 		<aside id="pf-toc" class="pf-toc pf-scroll" aria-label="Contents">
 			<div class="pf-toc-head">
 				<p class="pf-toc-title">Browse <span data-pf-shown>{total}</span> pieces</p>
-				<button type="button" class="pf-icon-btn pf-pin" aria-label="Keep contents open" title="Keep open" data-pf-pin>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path></svg>
-				</button>
-				<button type="button" class="pf-icon-btn pf-unpin" aria-label="Hide contents" title="Hide contents" data-pf-unpin>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path></svg>
-				</button>
 			</div>
 			<div role="group" aria-label="Organize by" class="pf-tabs">
 				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
@@ -242,23 +250,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		</aside>
 
-		<span class="pf-edge" aria-hidden="true" data-pf-edge></span>
+		<!-- Folded contents: a slim shaded rail; hovering it floats the contents open -->
+		<span class="pf-rail" aria-hidden="true" data-pf-edge></span>
 
 		<!-- Main column -->
 		<main class="pf-main pf-scroll" data-pf-main aria-labelledby="pf-title">
-			<div class="pf-menu-bar">
-				<button
-					type="button"
-					class="pf-menu-btn"
-					aria-expanded="false"
-					aria-controls="pf-toc"
-					aria-label="Show contents"
-					title="Contents"
-					data-pf-menu
-				>
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg>
-				</button>
-			</div>
 			<div class="pf-intro">
 				<h1 id="pf-title" class="pf-display pf-h1">Every piece of work, in one place.</h1>
 				<p class="pf-lede">
@@ -274,7 +270,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				</div>
 				<div role="group" aria-label="Layout" class="pf-views">
 					<button type="button" class="pf-view" aria-pressed="true" aria-label="Gallery" data-pf-view="gallery">
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="14" width="6.5" height="6.5" rx="1.25"></rect></svg>
 					</button>
 					<button type="button" class="pf-view" aria-pressed="false" aria-label="List" data-pf-view="list">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"></path></svg>
@@ -359,16 +355,21 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 					<nav aria-label="Breadcrumb" class="pf-crumbs">
 						<ol>
 							<li><button type="button" data-pf-crumb="root">Portfolio</button></li>
-							<li><button type="button" data-pf-crumb="group" data-pf-rec="crumbGroup"></button></li>
+							<li class="pf-crumb-pick">
+								<label class="sr-only" for="pf-crumb-select">Section</label>
+								<select id="pf-crumb-select" data-pf-crumb-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
 							<li><span aria-current="page" data-pf-rec="crumbTitle"></span></li>
 						</ol>
 					</nav>
 					<div class="pf-modal-tools">
+						<p class="pf-modal-keys" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> browse · <kbd>F</kbd> full screen</p>
 						<p class="pf-modal-pos" data-pf-rec="pos"></p>
-						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="-1" aria-label="Previous piece">
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
 						</button>
-						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="1" aria-label="Next piece">
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="1" aria-label="Next piece" title="Next piece (→)">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
 						</button>
 						<button type="button" class="pf-icon-btn pf-round" aria-pressed="false" aria-label="Full screen" title="Full screen" data-pf-full>
@@ -394,10 +395,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 					<div class="pf-record-media" data-pf-rec="media"></div>
 				</div>
 			</div>
-			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece">
+			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
 			</button>
-			<button type="button" class="pf-side pf-side-next" data-pf-step="1" aria-label="Next piece">
+			<button type="button" class="pf-side pf-side-next" data-pf-step="1" aria-label="Next piece" title="Next piece (→)">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
 			</button>
 		</dialog>
@@ -488,73 +489,47 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-app[data-toc="closed"] .pf-toc {
 		display: none;
 	}
-	/* Unpinned: the contents float over the page while hovered */
+	/* Folded: the contents float over the page while hovered, in the same
+	   place they dock, so the panel button never moves. */
 	.pf-app[data-toc="float"] .pf-toc {
 		position: absolute;
 		z-index: 20;
-		top: 10px;
-		bottom: 10px;
-		left: 10px;
-		width: min(300px, calc(100vw - 32px));
-		border: 1px solid var(--pf-line);
-		border-radius: 12px;
-		box-shadow: 0 18px 48px rgb(0 0 0 / 0.18);
-	}
-	.pf-edge {
-		display: none;
-		position: absolute;
-		z-index: 15;
 		top: 0;
 		bottom: 0;
 		left: 0;
-		width: 14px;
+		width: min(300px, calc(100vw - 24px));
+		box-shadow: 12px 0 40px rgb(0 0 0 / 0.16);
 	}
-	.pf-app[data-toc="closed"] .pf-edge {
+	.pf-rail {
+		display: none;
+		flex: 0 0 64px;
+		border-right: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-app:not([data-toc="open"]) .pf-rail {
 		display: block;
 	}
-	.pf-pin {
-		display: none;
-	}
-	.pf-app[data-toc="float"] .pf-pin {
-		display: flex;
-	}
-	.pf-app[data-toc="float"] .pf-unpin {
-		display: none;
-	}
-	/* The hamburger only shows while the contents are folded away. */
-	.pf-menu-bar {
-		display: none;
-		position: sticky;
-		top: -28px;
-		z-index: 5;
-		margin: -28px 0 16px;
-		padding: 12px 0;
-		background: var(--pf-bg);
-	}
-	.pf-app:not([data-toc="open"]) .pf-menu-bar {
-		display: block;
-	}
-	.pf-menu-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 44px;
-		height: 44px;
-		border: 0;
-		border-radius: 10px;
-		background: transparent;
+	.pf-panel-btn {
+		position: absolute;
+		z-index: 25;
+		top: 12px;
+		left: 10px;
 		color: var(--pf-soft);
-		cursor: pointer;
+		background: var(--pf-panel);
 	}
-	.pf-menu-btn:hover,
-	.pf-menu-btn[aria-expanded="true"] {
-		background: var(--pf-hover);
+	.pf-panel-btn:hover,
+	.pf-panel-btn[aria-expanded="true"] {
 		color: var(--pf-ink);
+	}
+	.pf-panel-btn:hover {
+		background: var(--pf-hover);
 	}
 	.pf-toc-head {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		min-height: 44px;
+		margin-top: -4px;
+		padding-left: 50px;
 	}
 	.pf-toc-title {
 		margin: 0;
@@ -684,7 +659,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		flex: 1 1 auto;
 		min-width: 0;
 		box-sizing: border-box;
-		padding: 28px clamp(16px, 3vw, 40px) 96px;
+		padding: 28px clamp(24px, 4vw, 64px) 96px;
 	}
 	.pf-intro {
 		max-width: 780px;
@@ -1104,6 +1079,58 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		color: var(--pf-ink);
 		text-decoration-color: currentColor;
 	}
+	.pf-crumb-pick {
+		position: relative;
+	}
+	.pf-crumb-pick select {
+		appearance: none;
+		min-height: 36px;
+		max-width: 26ch;
+		padding: 0 22px 0 8px;
+		border: 1px solid var(--pf-line);
+		border-radius: 8px;
+		background: var(--pf-panel);
+		font: inherit;
+		color: var(--pf-ink);
+		text-overflow: ellipsis;
+		cursor: pointer;
+	}
+	.pf-crumb-pick select:hover {
+		border-color: var(--pf-field);
+	}
+	.pf-crumb-pick select:focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+	.pf-crumb-pick svg {
+		position: absolute;
+		right: 6px;
+		pointer-events: none;
+		color: var(--pf-soft);
+	}
+	.pf-modal-keys {
+		margin: 0 4px 0 0;
+		font-size: 13px;
+		color: var(--pf-soft);
+		white-space: nowrap;
+	}
+	.pf-modal-keys kbd {
+		display: inline-block;
+		min-width: 20px;
+		padding: 0 4px;
+		border: 1px solid var(--pf-line);
+		border-bottom-width: 2px;
+		border-radius: 5px;
+		font: inherit;
+		font-size: 12px;
+		line-height: 18px;
+		text-align: center;
+	}
+	@media (hover: none), (max-width: 1099px) {
+		.pf-modal-keys {
+			display: none;
+		}
+	}
 	.pf-crumbs [aria-current] {
 		font-weight: 600;
 		overflow: hidden;
@@ -1167,9 +1194,15 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		background: #fff;
 	}
 	.pf-side-prev {
-		left: 16px;
+		left: max(16px, calc(50% - 590px - 72px));
 	}
 	.pf-side-next {
+		right: max(16px, calc(50% - 590px - 72px));
+	}
+	.pf-modal[data-full="true"] .pf-side-prev {
+		left: 16px;
+	}
+	.pf-modal[data-full="true"] .pf-side-next {
 		right: 16px;
 	}
 	.pf-side:focus-visible {
@@ -1357,12 +1390,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 
 	/* Narrower windows: no room to dock, so the contents only float */
 	@media (max-width: 1099px) {
-		.pf-app[data-toc="float"] .pf-pin,
-		.pf-edge {
-			display: none !important;
-		}
-		.pf-app[data-toc="float"] .pf-unpin {
-			display: flex;
+		.pf-app[data-toc="open"] .pf-rail {
+			display: block;
 		}
 	}
 
@@ -1416,20 +1445,26 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			height: auto;
 			min-height: 0;
 		}
+		/* No room for a rail: the button stays pinned at the top left */
+		.pf-rail {
+			display: none !important;
+		}
+		.pf-panel-btn {
+			position: fixed;
+			top: calc(4rem + 10px);
+			left: 10px;
+			box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+		}
 		.pf-app[data-toc="float"] .pf-toc {
 			position: fixed;
-			top: calc(4rem + 8px);
-			bottom: 8px;
-			left: 8px;
-		}
-		.pf-menu-bar {
 			top: 4rem;
-			margin: -24px -16px 16px;
-			padding: 10px 16px;
+			bottom: 0;
+			left: 0;
+			padding-top: 16px;
 		}
 		.pf-main {
 			overflow: visible;
-			padding: 24px 16px 64px;
+			padding: 76px 16px 64px;
 		}
 		.pf-items {
 			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -1528,7 +1563,13 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (pinned) state.floating = false;
 			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
 			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
-			if (menu) menu.setAttribute("aria-expanded", String(state.floating));
+			if (menu) {
+				const shown = pinned || state.floating;
+				const label = pinned ? "Hide contents" : shown ? "Keep contents open" : "Show contents";
+				menu.setAttribute("aria-expanded", String(shown));
+				menu.setAttribute("aria-label", narrowMq.matches && shown ? "Hide contents" : label);
+				menu.title = menu.getAttribute("aria-label")!;
+			}
 		}
 		let floatTimer = 0;
 		function setFloating(on: boolean) {
@@ -1626,9 +1667,33 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			return node;
 		}
 
+		// The breadcrumb's section menu: every section that has something
+		// showing. Picking one opens its first piece without leaving the view.
+		const sectionSelect = record.querySelector("[data-pf-crumb-select]") as HTMLSelectElement;
+		function fillSections(it: ClientItem) {
+			const seen: string[] = [];
+			sectionSelect.replaceChildren();
+			sequence().forEach((id) => {
+				const item = data.items[id];
+				const gid = groupIdFor(item);
+				if (seen.includes(gid)) return;
+				seen.push(gid);
+				const opt = document.createElement("option");
+				opt.value = id;
+				opt.dataset.group = gid;
+				opt.textContent = state.mode === "company" ? item.collectionLabel : item.typeGroupLabel;
+				sectionSelect.append(opt);
+			});
+			const current = Array.from(sectionSelect.options).find((o) => o.dataset.group === groupIdFor(it));
+			if (current) current.selected = true;
+		}
+		sectionSelect.addEventListener("change", () => {
+			if (sectionSelect.value) select(sectionSelect.value, { replace: true });
+		});
+
 		function fillRecord(it: ClientItem) {
 			const q = (k: string) => record.querySelector<HTMLElement>(`[data-pf-rec="${k}"]`)!;
-			q("crumbGroup").textContent = state.mode === "company" ? it.collectionLabel : it.typeGroupLabel;
+			fillSections(it);
 			q("crumbTitle").textContent = it.title;
 			q("title").textContent = it.title;
 			q("caption").textContent = it.caption;
@@ -1885,29 +1950,15 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			const view = t.closest<HTMLElement>("[data-pf-view]");
 			if (view) return setView(view.dataset.pfView as "gallery" | "list");
 			if (t.closest("[data-pf-menu]")) {
-				// A click docks the contents on wide windows; on narrow ones it
-				// opens or closes the floating panel.
+				// Wide windows: docked contents fold into the rail, folded or
+				// floating ones dock. Narrow windows: open or close the float.
 				if (narrowMq.matches) setFloating(!state.floating);
 				else {
-					state.pref = "open";
-					applyToc();
-				}
-				return;
-			}
-			if (t.closest("[data-pf-pin]")) {
-				state.pref = "open";
-				applyToc();
-				return;
-			}
-			if (t.closest("[data-pf-unpin]")) {
-				if (narrowMq.matches) setFloating(false);
-				else {
-					state.pref = "closed";
+					window.clearTimeout(floatTimer);
+					state.pref = isPinned() ? "closed" : "open";
 					state.floating = false;
 					applyToc();
 				}
-				const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
-				if (menu) menu.focus();
 				return;
 			}
 			if (t.closest("[data-pf-close]")) {
@@ -1933,6 +1984,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		// Listen on the document: after a deep link, focus may not be inside yet.
 		document.addEventListener("keydown", (event) => {
 			if (!record.open || event.metaKey || event.ctrlKey || event.altKey) return;
+			// Leave the keys alone while the section menu has focus.
+			if ((event.target as Element).closest("select")) return;
 			if (event.key === "ArrowLeft") {
 				event.preventDefault();
 				step(-1);
