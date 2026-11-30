@@ -17,8 +17,9 @@ export default defineConfig({
     integrations: [
         react(),
         sitemap({
-            // Version previews are noindexed drafts; keep them out of the sitemap.
-            filter: (page) => !page.includes("/versions"),
+            // Version previews and the career pages (unfinished, preview
+            // only) are noindexed drafts; keep them out of the sitemap.
+            filter: (page) => !page.includes("/versions") && !page.includes("/career/"),
         }),
     ],
 

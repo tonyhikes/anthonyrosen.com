@@ -1,0 +1,685 @@
+---
+/**
+ * "The hats I wore": tabs pick a hat, a stack of photo cards shuffles and
+ * the hat drops onto Anthony's head, and the copy beside it changes with
+ * it. The hat's flight is the homepage's (`HatStage` + `createHatStage`):
+ * the stage lies over the front card, registered with its photograph, and
+ * supplies only the flying cap, the brim's shadow and the loose hair.
+ * From the design "Bivy hat by hat · D · Tabs with stacked photo cards".
+ * Behavior lives in `scripts/career/hat-deck.ts`; colors come from the
+ * `.career` tokens set by the page.
+ */
+import type { CareerHat } from "../../data/career";
+import HatStage from "../many-hats/HatStage.astro";
+import { hatAssets, hatDeskPortrait } from "../../data/many-hats-roles";
+
+interface Props {
+	title: string;
+	/** names the tab list for screen readers, e.g. "Hats at Bivy" */
+	label: string;
+	/** one line under the title */
+	line?: string;
+	hats: CareerHat[];
+}
+
+const { title, label, line, hats } = Astro.props;
+const first = hats[0];
+// the photo is drawn at twice the card's width (cropped to head and shoulders)
+const sizes = "(min-width: 520px) 840px, 180vw";
+
+// the loose hair above the crown, placed on a card (whose photograph is drawn
+// at 200%, offset -58% / -10%)
+const hairBox = hatDeskPortrait.hair.box;
+const pct = (value: number) =>
+	`${((value / hatDeskPortrait.width) * 200).toFixed(3)}%`;
+const hairStyle = `left: calc(-58% + ${pct(hairBox.x)}); top: calc(-10% + ${pct(hairBox.y)}); width: ${pct(hairBox.w)}`;
+
+const icons: Record<string, string> = {
+	product:
+		'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+	marketing: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+	projects:
+		'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 15l2 2 4-4"/>',
+	operations:
+		'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+	design:
+		'<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>',
+};
+---
+
+<section
+	id="hats"
+	class="ch"
+	aria-labelledby="hats-h"
+	data-career-hats
+	style={`--hat-ink: ${first.ink}; --hat-tint: ${first.tint}; --hat-deep: ${first.deep}`}
+>
+	<h2 id="hats-h" class="ch-title">{title}</h2>
+	{line && <p class="ch-line">{line}</p>}
+
+	<div class="ch-tabbar">
+		<div class="ch-tabs" role="tablist" aria-label={label}>
+			{
+				hats.map((hat, index) => {
+					const assets = hatAssets(hat.key, "desk");
+					return (
+						<button
+							type="button"
+							role="tab"
+							id={`tab-${hat.key}`}
+							class="ch-tab"
+							aria-selected={index === 0 ? "true" : "false"}
+							aria-controls="hat-panel"
+							tabindex={index === 0 ? 0 : -1}
+							data-key={hat.key}
+							data-label={hat.label}
+							data-ink={hat.ink}
+							data-tint={hat.tint}
+							data-deep={hat.deep}
+							data-worn={assets.worn}
+							data-worn-srcset={assets.wornSrcset}
+							data-poses={JSON.stringify(assets.poses)}
+							style={`--tab-ink: ${hat.ink}; --tab-deep: ${hat.deep}`}
+						>
+							<span class="ch-ico">
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									set:html={icons[hat.key] ?? ""}
+								/>
+							</span>
+							{hat.label}
+						</button>
+					);
+				})
+			}
+		</div>
+	</div>
+
+	<div
+		id="hat-panel"
+		class="ch-body"
+		role="tabpanel"
+		aria-labelledby={`tab-${first.key}`}
+	>
+		<div class="ch-panel" data-hat-flight-area>
+			<div class="ch-steps">
+				<button
+					type="button"
+					class="ch-step"
+					data-step="prev"
+					aria-label={`Previous hat: ${hats[hats.length - 1].label}`}
+				>
+					<span aria-hidden="true">←</span>
+				</button>
+				<button
+					type="button"
+					class="ch-step"
+					data-step="next"
+					aria-label={`Next hat: ${hats[1 % hats.length].label}`}
+				>
+					<span aria-hidden="true">→</span>
+				</button>
+			</div>
+
+			<div class="ch-photo">
+				<div class="ch-deck">
+					<div class="ch-deck-in" data-deck>
+						{
+							hats.map((hat, index) => {
+								const assets = hatAssets(hat.key, "desk");
+								return (
+									<div
+										class="ch-card"
+										data-card={hat.key}
+										data-slot={Math.min(index, 3)}
+										data-poses={JSON.stringify(assets.poses)}
+										aria-hidden={index === 0 ? "false" : "true"}
+										style={`--deep: ${hat.deep}`}
+									>
+										<img
+											data-shot
+											src={hatDeskPortrait.bare}
+											srcset={hatDeskPortrait.bareSrcset}
+											sizes={sizes}
+											alt=""
+											width={hatDeskPortrait.width}
+											height={hatDeskPortrait.height}
+											loading="lazy"
+											decoding="async"
+										/>
+										<img
+											class="ch-hair"
+											data-card-hair
+											src={hatDeskPortrait.hair.src}
+											style={hairStyle}
+											alt=""
+											loading="lazy"
+											decoding="async"
+										/>
+										<img
+											data-layer
+											src={assets.worn}
+											srcset={assets.wornSrcset}
+											sizes={sizes}
+											alt={
+												index === 0
+													? `Anthony wearing the ${hat.label} hat`
+													: ""
+											}
+											width={hatDeskPortrait.width}
+											height={hatDeskPortrait.height}
+											loading="lazy"
+											decoding="async"
+										/>
+									</div>
+								);
+							})
+						}
+						<HatStage class="ch-stage" framing="desk" sizes={sizes} />
+					</div>
+				</div>
+			</div>
+
+			<div class="ch-say" data-swap>
+				{
+					hats.map((hat, index) => (
+						<div data-hat-copy={hat.key} hidden={index !== 0}>
+							<p class="ch-word" aria-hidden="true">
+								{hat.word}
+							</p>
+							{hat.story ? (
+								<>
+									<h3 class="ch-headline">
+										{`${hat.story.headline.lead} ${hat.story.headline.text}`}
+									</h3>
+								</>
+							) : (
+								<>
+									<h3 class="ch-headline">
+										{hat.word} {hat.rest}
+									</h3>
+									<p class="ch-sub">{hat.sub}</p>
+								</>
+							)}
+						</div>
+					))
+				}
+			</div>
+
+			{
+				hats.some((hat) => hat.story) && (
+					<div class="ch-story" data-swap>
+						{hats.map((hat, index) => (
+							<div data-hat-copy={hat.key} hidden={index !== 0}>
+								{hat.story && (
+									<ol class="ch-parts">
+										<li>
+											<h4 class="career-label">Why it mattered</h4>
+											<p>{hat.story.problem}</p>
+										</li>
+										<li>
+											<h4 class="career-label">What I actually did</h4>
+											<p>{hat.story.move}</p>
+										</li>
+										<li>
+											<h4 class="career-label">What it got us</h4>
+											<p class="ch-proof">{hat.story.proof}</p>
+										</li>
+									</ol>
+								)}
+							</div>
+						))}
+					</div>
+				)
+			}
+		</div>
+	</div>
+
+	<!-- more blocks that follow the chosen hat (each marked data-hat-copy),
+	     e.g. the outcomes -->
+	<slot />
+</section>
+
+<script>
+	import "../../scripts/career/hat-deck.ts";
+</script>
+
+<style>
+	.ch {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 16px 32px 96px;
+	}
+
+	.ch-line {
+		margin: -12px 0 28px;
+		max-width: 640px;
+		font-size: 19px;
+		color: var(--muted);
+	}
+
+	.ch-title {
+		margin: 0 0 24px;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 36px;
+		line-height: 1.15;
+	}
+
+	/* ---- tabs ---- */
+	.ch-tabbar {
+		background: var(--paper);
+		border-top: 1px solid var(--rule);
+		border-bottom: 1px solid var(--rule);
+		border-right: 1px solid var(--rule);
+	}
+
+	.ch-tabs {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+
+	.ch-tab {
+		font: inherit;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 14px;
+		min-height: 76px;
+		padding: 0 12px;
+		border: 0;
+		border-left: 1px solid var(--rule);
+		background: transparent;
+		color: var(--ink);
+		cursor: pointer;
+		font-size: 18px;
+		font-weight: 500;
+		transition: background-color 0.25s ease;
+	}
+
+	.ch-tab:hover {
+		background: var(--hover);
+	}
+
+	.ch-tab[aria-selected="true"] {
+		background: var(--selected);
+	}
+
+	.ch-ico {
+		width: 38px;
+		height: 38px;
+		border-radius: 10px;
+		background: var(--chip);
+		display: grid;
+		place-items: center;
+		flex: none;
+		transition:
+			background-color 0.25s ease,
+			color 0.25s ease;
+	}
+
+	.ch-ico :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+
+	.ch-tab[aria-selected="true"] .ch-ico {
+		background: var(--tab-ink);
+		color: #fbfaf7;
+	}
+
+	.ch-tab:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: -3px;
+	}
+
+	/* ---- panel ---- */
+	.ch-body {
+		margin-top: 32px;
+	}
+
+	.ch-panel {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 32px 56px;
+		align-items: center;
+		padding: clamp(24px, 3vw, 40px) clamp(28px, 4vw, 56px);
+		border-radius: 32px;
+		/* the hat drops in from above the panel's edge */
+		overflow: hidden;
+		background: var(--hat-tint);
+		transition: background-color 0.5s ease;
+	}
+
+	.ch-steps {
+		position: absolute;
+		top: 24px;
+		right: 24px;
+		z-index: 5;
+		display: flex;
+		gap: 10px;
+	}
+
+	.ch-step {
+		font: inherit;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ink);
+		cursor: pointer;
+		font-size: 28px;
+		line-height: 1;
+	}
+
+	.ch-step:hover {
+		background: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+
+	.ch-step:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	/* ---- stacked photo cards ---- */
+	.ch-photo {
+		flex: 1 1 280px;
+		max-width: 420px;
+		min-width: 0;
+	}
+
+	.ch-deck {
+		position: relative;
+		width: 100%;
+		max-width: 420px;
+		margin: 0 auto;
+		padding-top: 40px;
+		box-sizing: border-box;
+	}
+
+	.ch-deck-in {
+		position: relative;
+		aspect-ratio: 1 / 1;
+	}
+
+	.ch-card {
+		position: absolute;
+		inset: 0;
+		transform-origin: 50% 0;
+		border-radius: 24px;
+		border: 1px solid rgba(27, 29, 34, 0.18);
+		box-shadow: 0 -2px 6px rgba(27, 29, 34, 0.05);
+		overflow: hidden;
+		background: var(--card);
+		transition:
+			background-color 0.4s ease,
+			border-radius 0.5s ease;
+	}
+
+	/* the desk photo, cropped to head and shoulders */
+	.ch-card img {
+		position: absolute;
+		width: 200%;
+		height: 200%;
+		max-width: none;
+		left: -58%;
+		top: -10%;
+		transform-origin: 54% 18%;
+	}
+
+	/* hat-off photo: only on the front card */
+	.ch-card > img[data-shot] {
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	/* hat-on photo, over it */
+	.ch-card img[data-layer] {
+		opacity: 0;
+	}
+
+	.ch-card[data-slot="0"] {
+		transform: translateY(0) scale(1);
+		z-index: 4;
+		background: var(--deep);
+	}
+
+	.ch-card[data-slot="0"] > img[data-shot] {
+		opacity: 1;
+	}
+
+	/* The loose hair above the crown of the bare head. The hat-off photo
+	   has it trimmed to the cap's outline, so it rides on the card and is
+	   shown by the script only while the head is bare. */
+	.ch-card > img.ch-hair {
+		height: auto;
+		opacity: 0;
+	}
+
+	.ch-card[data-slot="0"] > img[data-layer] {
+		opacity: 1;
+	}
+
+	.ch-card[data-slot="1"] {
+		transform: translateY(-16px) scale(0.9);
+		border-radius: calc(24px / 0.9);
+		z-index: 3;
+	}
+
+	.ch-card[data-slot="2"] {
+		transform: translateY(-32px) scale(0.8);
+		border-radius: calc(24px / 0.8);
+		z-index: 2;
+	}
+
+	.ch-card[data-slot="3"] {
+		transform: translateY(-32px) scale(0.8);
+		border-radius: calc(24px / 0.8);
+		z-index: 1;
+		opacity: 0;
+	}
+
+	/* The flight stage: the same crop as a card's photographs, over the
+	   front card, but not clipped by it (the hat arrives from outside). Its
+	   own photographs stay hidden: the cards show theirs. */
+	.ch-deck-in :global(.ch-stage) {
+		width: 200%;
+		left: -58%;
+		top: -10%;
+		z-index: 7;
+	}
+
+	.ch-deck-in :global(.ch-stage [data-hat-worn]),
+	.ch-deck-in :global(.ch-stage [data-hat-bare]) {
+		visibility: hidden;
+	}
+
+	/* ---- the statement ---- */
+	.ch-say {
+		flex: 999 1 420px;
+		min-width: 0;
+		padding-top: 48px;
+	}
+
+	.ch-word {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(64px, 8vw, 120px);
+		line-height: 0.95;
+		color: var(--hat-word);
+	}
+
+	.ch-headline {
+		margin: 18px 0 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(26px, 2.6vw, 34px);
+		line-height: 1.2;
+	}
+
+	.ch-sub {
+		margin: 12px 0 0;
+		max-width: 32em;
+		font-size: 18px;
+		color: var(--muted);
+	}
+
+	/* ---- small screens ---- */
+	/* the hat's story, under its headline */
+	/* the story, across the panel under the photo */
+	.ch-story {
+		flex: 1 1 100%;
+		min-width: 0;
+		/* 15px more than the panel's row gap, under the photo */
+		margin-top: 15px;
+	}
+
+	.ch-story [hidden] {
+		display: none;
+	}
+
+	.ch-parts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+		gap: 16px 24px;
+		font-size: 15px;
+		line-height: 1.5;
+	}
+
+	/* all three columns wear the hat's color (Tony, 2026-11-30) */
+	.ch-parts li {
+		padding-top: 12px;
+		border-top: 2px solid var(--hat-word);
+	}
+
+	.ch-parts .career-label {
+		font-size: 11px;
+		letter-spacing: 0.1em;
+		color: var(--hat-word);
+	}
+
+	.ch-parts p {
+		margin: 6px 0 0;
+		color: var(--ink);
+	}
+
+	.ch-parts .ch-proof {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	/* ---- compact sizing (Tony picked the 70% preview, 2026-11-30) ---- */
+	.ch-photo,
+	.ch-deck {
+		max-width: 294px;
+	}
+	.ch-photo {
+		flex-basis: 196px;
+	}
+	.ch-deck {
+		padding-top: 28px;
+	}
+	.ch-panel {
+		padding: 22px 42px;
+		gap: 22px 42px;
+	}
+	.ch-say {
+		padding-top: 26px;
+	}
+	.ch-word {
+		font-size: clamp(54px, 5.8vw, 86px);
+	}
+	.ch-headline {
+		margin-top: 10px;
+		font-size: clamp(21px, 2vw, 26px);
+	}
+	.ch-sub {
+		margin-top: 8px;
+		font-size: 16px;
+	}
+	.ch-body {
+		margin-top: 16px;
+	}
+	.ch-tab {
+		min-height: 50px;
+		font-size: 16px;
+		gap: 10px;
+	}
+	.ch-ico {
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+	}
+	.ch-ico :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+
+	@media (max-width: 640px) {
+		.ch {
+			padding: 8px 20px 72px;
+		}
+
+		.ch-tab {
+			flex-direction: column;
+			gap: 6px;
+			min-height: 84px;
+			padding: 10px 2px;
+			font-size: 14px;
+		}
+
+		.ch-ico {
+			width: 32px;
+			height: 32px;
+		}
+
+		/* room for the arrows above the cards */
+		.ch-panel {
+			padding: 72px 24px 28px;
+		}
+
+		.ch-steps {
+			top: 14px;
+			right: 14px;
+		}
+
+		.ch-photo {
+			flex-basis: 100%;
+			max-width: none;
+		}
+
+		.ch-say {
+			padding-top: 0;
+		}
+
+		.ch-word {
+			font-size: clamp(40px, 12vw, 64px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ch-tab,
+		.ch-ico,
+		.ch-panel,
+		.ch-card,
+		.ch-card > img {
+			transition: none;
+		}
+	}
+</style>

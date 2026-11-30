@@ -1,0 +1,718 @@
+---
+/**
+ * The career page's outcomes, case studies and gallery. Outcomes follow the
+ * chosen hat: one block per hat, shown by the hat tabs in `CareerHats`
+ * (`data-hat-copy`, faded in with `data-swap`), so that part sits inside
+ * the hats section, in its slot. Case studies and the gallery (portfolio
+ * pieces) are the same for every hat.
+ * From the artboard "Career page · Bivy" on Tony's design canvas.
+ */
+import type { Career } from "../../data/career";
+import { portfolio, type PortfolioEntry } from "../../data/portfolio";
+
+interface Props {
+	career: Career;
+	/** "outcomes": one block per hat, shown with the chosen hat (inside the
+	 * hats section). "work": case studies and the gallery, the same for
+	 * every hat. */
+	part: "outcomes" | "work";
+}
+
+const { career, part } = Astro.props;
+
+const TYPE_LABEL: Record<string, string> = {
+	web: "Website",
+	writing: "Writing",
+	social: "Social post",
+	video: "Video",
+	report: "Report",
+	presentation: "Presentation",
+	campaign: "Campaign",
+	print: "Print",
+	proposal: "Proposal",
+	infographic: "Infographic",
+};
+const typeLabel = (type: string) => TYPE_LABEL[type] ?? type;
+
+const byId = new Map(portfolio.map((entry) => [entry.id, entry]));
+const pieces = (ids: string[]) =>
+	ids
+		.map((id) => byId.get(id))
+		.filter((entry): entry is PortfolioEntry => Boolean(entry));
+
+/** "Video: Founder story video campaign" reads as "Founder story video campaign" */
+const shortTitle = (entry: PortfolioEntry) =>
+	entry.title.replace(/^[A-Z][\w ]*:\s+/, "");
+const thumb = (entry: PortfolioEntry) => entry.media?.[0];
+const isCapture = (entry: PortfolioEntry) => thumb(entry)?.kind === "capture";
+// every hat's case studies, and every piece once, in hat order
+const cases = career.hats.flatMap((hat) =>
+	hat.cases.map((item) => ({ hat, item }))
+);
+const items = pieces([...new Set(career.hats.flatMap((hat) => hat.gallery))]);
+const types = [...new Set(items.map((entry) => entry.type))];
+
+const note = (entry: PortfolioEntry) => {
+	if (entry.summary) return entry.summary;
+	const count = entry.media?.length ?? 0;
+	if (count > 1) return `${count} images`;
+	if (entry.url?.includes("instagram.com")) return "On Instagram";
+	if (entry.url?.includes("youtube.com")) return "On YouTube";
+	return entry.client ?? "";
+};
+---
+
+{
+	part === "outcomes" &&
+		career.hats.map((hat, index) =>
+			hat.story ? (
+				<div
+					class="cw-story"
+					data-hat-copy={hat.key}
+					data-swap
+					hidden={index !== 0}
+					style={`--story-ink: ${hat.ink}; --story-deep: ${hat.deep}`}
+				>
+					{hat.list && (
+						<div class="cw-list">
+							<h4 class="cw-list-h">
+								<span class="cw-ink">{hat.list.word}</span>
+								{` ${hat.list.rest}`}
+							</h4>
+							<ul class="cw-list-rows">
+								{hat.list.items.map((item) => (
+									<li>
+										<span class="cw-list-t">{item.title}</span>
+										<span class="cw-list-s">{item.sub}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+				</div>
+			) : (
+				<div
+					class="cw-outcomes"
+					data-hat-copy={hat.key}
+					data-swap
+					hidden={index !== 0}
+				>
+					<h4 class="career-label">Outcomes</h4>
+					<ul>
+						{hat.outcomes.map((line) => (
+							<li>{line}</li>
+						))}
+					</ul>
+				</div>
+			)
+		)
+}
+
+{
+	part === "work" && (
+		<div class="cw-static">
+			<section class="cw-cases" aria-labelledby="cases-h">
+				<h2 id="cases-h" class="cw-h">
+					{cases.length === 1 ? "Case study" : "Case studies"}
+				</h2>
+				<p class="cw-lede">How the biggest pieces of this job came together.</p>
+				<ul class="cw-case-list" data-count={cases.length}>
+					{cases.map(({ hat, item }) => (
+						<li
+							data-hat
+							style={`--hat-ink: ${hat.ink}; --hat-tint: ${hat.tint}; --hat-deep: ${hat.deep}`}
+						>
+							<details class="cw-case">
+								<summary>
+									<span class="cw-stat" aria-hidden="true">
+										<strong>{item.stat.value}</strong>
+										<span>{item.stat.label}</span>
+									</span>
+									<span class="cw-case-text">
+										<span class="career-label cw-tag">
+											{hat.label}
+											{item.note && ` · ${item.note}`}
+										</span>
+										<span class="cw-case-title">{item.title}</span>
+										<span class="cw-case-line">{item.line}</span>
+										<span class="cw-more">
+											<span class="cw-open">Read the case study</span>
+											<span class="cw-close">Close</span>
+										</span>
+									</span>
+								</summary>
+								<div class="cw-case-body">
+									<div>
+										<h3 class="career-label">The situation</h3>
+										<p>{item.situation}</p>
+									</div>
+									<div>
+										<h3 class="career-label">What I did</h3>
+										<ul>
+											{item.did.map((line) => (
+												<li>{line}</li>
+											))}
+										</ul>
+									</div>
+									<div class="cw-case-result">
+										<h3 class="career-label">Result</h3>
+										<p>{item.result}</p>
+									</div>
+								</div>
+							</details>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="cw-gallery" aria-labelledby="gallery-h" data-gallery>
+				<div class="cw-gallery-head">
+					<h2 id="gallery-h" class="cw-h">
+						Work {career.at}
+					</h2>
+					{types.length > 1 && (
+						<div class="cw-filters" role="group" aria-label="Filter the work">
+							<button type="button" aria-pressed="true" data-filter="all">
+								All
+							</button>
+							{types.map((type) => (
+								<button type="button" aria-pressed="false" data-filter={type}>
+									{typeLabel(type)}
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+				<ul class="cw-grid">
+					{items.map((entry) => {
+						const image = thumb(entry);
+						return (
+							<li data-type={entry.type}>
+								<a class="cw-piece" href={`/#portfolio/${entry.id}`}>
+									<span
+										class="cw-thumb"
+										data-capture={isCapture(entry) ? "" : undefined}
+									>
+										{image ? (
+											<img
+												src={image.src}
+												alt=""
+												loading="lazy"
+												decoding="async"
+											/>
+										) : (
+											<span class="cw-thumb-text">{typeLabel(entry.type)}</span>
+										)}
+									</span>
+									<span class="career-label cw-tag">
+										{typeLabel(entry.type)}
+									</span>
+									<span class="cw-piece-title">{shortTitle(entry)}</span>
+									<span class="cw-piece-note">{note(entry)}</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+		</div>
+	)
+}
+
+<script>
+	// gallery filters: show one type of piece, or all of them
+	document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+		const buttons = Array.from(
+			gallery.querySelectorAll("button[data-filter]")
+		) as HTMLButtonElement[];
+		const items = Array.from(
+			gallery.querySelectorAll("[data-type]")
+		) as HTMLElement[];
+		buttons.forEach((button) =>
+			button.addEventListener("click", () => {
+				const filter = button.dataset.filter;
+				buttons.forEach((other) =>
+					other.setAttribute("aria-pressed", String(other === button))
+				);
+				items.forEach((item) => {
+					item.hidden = filter !== "all" && item.dataset.type !== filter;
+				});
+			})
+		);
+	});
+</script>
+
+<style>
+	.cw-outcomes[hidden],
+	.cw-story[hidden] {
+		display: none;
+	}
+
+	/* inset like the green panel's contents (page gutter + panel padding),
+	   so everything below lines up with the story columns */
+	.cw-static {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 0 74px;
+	}
+
+	/* each case study carries its hat's colors */
+	.cw-static [data-hat] {
+		--hat-word: var(--hat-ink);
+	}
+
+	:global(.dark) .cw-static [data-hat] {
+		--hat-word: var(--hat-deep);
+		--hat-tint: color-mix(in srgb, var(--hat-ink) 55%, #0b1120) !important;
+	}
+
+	.cw-h {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 36px;
+		line-height: 1.15;
+	}
+
+	.cw-lede {
+		margin: 8px 0 28px;
+		color: var(--muted);
+	}
+
+	/* ---- outcomes (in the hat panel, under "What I did") ---- */
+	.cw-outcomes {
+		padding-top: 40px;
+	}
+
+	.cw-outcomes .career-label {
+		color: var(--soft);
+	}
+
+	.cw-outcomes ul {
+		margin: 12px 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--rule);
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+		column-gap: 32px;
+	}
+
+	.cw-outcomes li {
+		padding: 14px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	/* ---- the hat's story: a white card, then more of what I did ---- */
+	.cw-story {
+		--cw-ink: var(--story-ink);
+		/* inset to the green panel's padding, so the list lines up with its three columns */
+		padding: 8px 42px 0;
+	}
+
+	@media (max-width: 640px) {
+		.cw-story {
+			padding-inline: 24px;
+		}
+	}
+
+	:global(.dark) .cw-story {
+		--cw-ink: var(--story-deep);
+	}
+
+	.cw-ink {
+		color: var(--cw-ink);
+	}
+
+	.cw-list {
+		margin-top: 40px;
+	}
+
+	.cw-list-h {
+		margin: 0 0 16px;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(24px, 2.4vw, 30px);
+		line-height: 1.2;
+	}
+
+	.cw-list-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 2px solid var(--ink);
+	}
+
+	.cw-list-rows li {
+		padding: 14px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.cw-list-t {
+		display: block;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 21px;
+		line-height: 1.25;
+	}
+
+	.cw-list-s {
+		display: block;
+		margin-top: 3px;
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--muted);
+	}
+
+	/* ---- case studies ---- */
+	.cw-cases {
+		padding: 24px 0 40px;
+	}
+
+	.cw-case-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+		gap: 24px;
+	}
+
+	/* a lone case study lies on its side across the whole row */
+	.cw-case-list[data-count="1"] li {
+		grid-column: 1 / -1;
+	}
+
+	.cw-case-list[data-count="1"] summary {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.cw-case-list[data-count="1"] .cw-stat {
+		flex: 0 0 260px;
+		max-width: 100%;
+	}
+
+	/* an open case study takes the whole row */
+	.cw-case-list li:has(details[open]) {
+		grid-column: 1 / -1;
+	}
+
+	.cw-case {
+		box-sizing: border-box;
+		border-radius: 24px;
+		background: var(--card);
+		border: 1px solid var(--rule);
+	}
+
+	.cw-case summary {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 16px 16px 24px;
+		cursor: pointer;
+		border-radius: 24px;
+	}
+
+	.cw-case summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.cw-case[open] summary {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.cw-case summary:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	.cw-stat {
+		aspect-ratio: 16 / 10;
+		border-radius: 14px;
+		background: var(--hat-tint);
+		color: var(--hat-word);
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 4px;
+		padding: 20px;
+		box-sizing: border-box;
+	}
+
+	/* side by side (open, or a lone case study): the text takes the rest */
+	.cw-case[open] .cw-case-text,
+	.cw-case-list[data-count="1"] .cw-case-text {
+		flex: 1 1 280px;
+	}
+
+	.cw-case[open] .cw-stat {
+		flex: 0 0 260px;
+		max-width: 100%;
+	}
+
+	.cw-stat strong {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 44px;
+		line-height: 1;
+	}
+
+	.cw-stat span {
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.cw-case-text {
+		flex: 1 1 auto;
+		padding: 0 8px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.cw-tag {
+		font-size: 12px;
+		letter-spacing: 0.06em;
+		color: var(--hat-word);
+	}
+
+	.cw-case-title {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 24px;
+		line-height: 1.2;
+	}
+
+	.cw-case-line {
+		font-size: 15px;
+		color: var(--muted);
+	}
+
+	.cw-more {
+		margin-top: 6px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	.cw-more::after {
+		content: " →";
+	}
+
+	.cw-case[open] .cw-more::after {
+		content: " ↑";
+	}
+
+	.cw-close,
+	.cw-case[open] .cw-open {
+		display: none;
+	}
+
+	.cw-case[open] .cw-close {
+		display: inline;
+	}
+
+	.cw-case summary:hover .cw-more {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.cw-case-body {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+		gap: 24px 40px;
+		padding: 8px 24px 28px;
+		border-top: 1px solid var(--rule);
+		margin: 0 16px;
+		padding-top: 24px;
+	}
+
+	.cw-case-body h3 {
+		font-size: 12px;
+		color: var(--soft);
+		margin-bottom: 10px;
+	}
+
+	.cw-case-body p {
+		margin: 0;
+	}
+
+	.cw-case-body ul {
+		margin: 0;
+		padding-left: 18px;
+		list-style: disc;
+		display: grid;
+		gap: 8px;
+	}
+
+	.cw-case-result {
+		padding: 18px 20px;
+		border-radius: 16px;
+		background: var(--hat-tint);
+		color: var(--ink);
+		align-self: start;
+	}
+
+	.cw-case-result h3 {
+		color: var(--hat-word);
+	}
+
+	.cw-case-result p {
+		font-weight: 600;
+	}
+
+	/* ---- gallery ---- */
+	.cw-gallery {
+		padding: 56px 0 24px;
+	}
+
+	.cw-gallery-head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 32px;
+		align-items: flex-end;
+		justify-content: space-between;
+		margin-bottom: 28px;
+	}
+
+	.cw-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.cw-filters button {
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		min-height: 44px;
+		padding: 0 18px;
+		border-radius: 999px;
+		border: 1.5px solid var(--rule);
+		background: transparent;
+		color: var(--ink);
+		cursor: pointer;
+	}
+
+	.cw-filters button:hover {
+		background: var(--hover);
+	}
+
+	.cw-filters button[aria-pressed="true"] {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	.cw-filters button:focus-visible,
+	.cw-piece:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	.cw-grid {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+		gap: 28px 24px;
+	}
+
+	.cw-grid li[hidden] {
+		display: none;
+	}
+
+	.cw-piece {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		color: inherit;
+		text-decoration: none;
+		border-radius: 18px;
+	}
+
+	.cw-thumb {
+		aspect-ratio: 4 / 3;
+		margin-bottom: 8px;
+		border-radius: 18px;
+		overflow: hidden;
+		background: var(--chip);
+		border: 1px solid var(--rule);
+		display: flex;
+		align-items: flex-end;
+	}
+
+	.cw-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.4s ease;
+	}
+
+	/* full-page website pictures: show the top of the page */
+	.cw-thumb[data-capture] img {
+		object-position: center top;
+	}
+
+	.cw-piece:hover .cw-thumb img {
+		transform: scale(1.03);
+	}
+
+	.cw-thumb-text {
+		padding: 16px;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 22px;
+		color: var(--muted);
+	}
+
+	.cw-gallery .cw-tag {
+		color: var(--soft);
+	}
+
+	.cw-piece-title {
+		font-size: 17px;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	.cw-piece:hover .cw-piece-title {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.cw-piece-note {
+		font-size: 15px;
+		color: var(--soft);
+	}
+
+	@media (max-width: 640px) {
+		.cw-static {
+			padding: 0 44px;
+		}
+
+		.cw-h {
+			font-size: 30px;
+		}
+
+		.cw-case-body {
+			padding: 20px 8px 24px;
+			margin: 0 8px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cw-thumb img {
+			transition: none;
+		}
+
+		.cw-piece:hover .cw-thumb img {
+			transform: none;
+		}
+	}
+</style>

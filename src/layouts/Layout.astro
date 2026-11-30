@@ -33,6 +33,7 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<title>{title}</title>
 		<SEO title={title} description={description} noindex={noindex} />
+		<slot name="head" />
 		<link
 			rel="icon"
 			type="image/png"

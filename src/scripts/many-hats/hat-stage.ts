@@ -30,6 +30,19 @@ import {
 	type ClientHatRole,
 } from "./shared";
 
+export type LandOptions = {
+	/** "left": the homepage's arc in from the side (default); "above": the
+	 * hat drops straight down onto the head */
+	from?: "left" | "above";
+	/** The page's own loose-hair image, on its hat-off photograph and already
+	 * showing: it flattens under the arriving cap in place of the stage's. */
+	hair?: HTMLImageElement;
+	/** ms to wait before the hat launches (images load meanwhile) */
+	delay?: number;
+	/** checked just before launch: return false to call the landing off */
+	wanted?: () => boolean;
+};
+
 export type Pose = "A" | "B" | "C" | "D" | "E";
 type Box = { x: number; y: number; w: number; h: number };
 
@@ -101,6 +114,32 @@ const flightPath = (arriving: boolean, reach: number, scale: number, lift: numbe
 	return frames;
 };
 
+/**
+ * A straight drop from above, for `land`: the cap faces forward all the way
+ * (pose C), with a slight tilt and drift that level out as it comes down.
+ * Like an arrival it starts fast and brakes onto the head, d = (1 - t)^1.8:
+ * a firmer brake than the arc's 1.4, which is too light to see on so short
+ * a trip.
+ */
+const DROP_EASE = 1.8;
+const dropDistance = (t: number) => Math.pow(1 - t, DROP_EASE);
+/** progress t at which the drop is at distance d from the head */
+const dropProgressAt = (d: number) => 1 - Math.pow(d, 1 / DROP_EASE);
+const DROP_TILT = -5;
+const DROP_DRIFT = 0.05;
+const dropPath = (reach: number, scale: number, tilt: number) => {
+	const frames: Keyframe[] = [];
+	for (let i = 0; i <= STEPS; i += 1) {
+		const d = dropDistance(i / STEPS);
+		const x = -reach * DROP_DRIFT * d * scale;
+		const y = -reach * d * scale;
+		frames.push({
+			transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(tilt * d).toFixed(2)}deg)`,
+		});
+	}
+	return frames;
+};
+
 /** Exact on/off cuts for a pose (never a fade). */
 const poseVisibility = (pose: Pose, arriving: boolean): Keyframe[] => {
 	const [near, far] = POSE_BANDS[pose === "C" ? (arriving ? "arriveC" : "leaveC") : pose];
@@ -160,12 +199,16 @@ export const createHatStage = (root: HTMLElement) => {
 
 	/** Loose hair above the crown springs up as a cap lifts and flattens as
 	 * the next one comes down (never pokes out above it). */
-	const fadeHair = (inbound: boolean, duration: number) => {
-		const at = progressAt(HAIR_REACH, inbound);
+	const fadeHair = (
+		inbound: boolean,
+		duration: number,
+		target: HTMLImageElement = hair,
+		at = progressAt(HAIR_REACH, inbound)
+	) => {
 		const frames: Keyframe[] = inbound
 			? [{ opacity: 1 }, { opacity: 1, offset: at, easing: "cubic-bezier(.4,0,.6,1)" }, { opacity: 0 }]
 			: [{ opacity: 0, easing: "cubic-bezier(.4,0,.6,1)" }, { opacity: 1, offset: at }, { opacity: 1 }];
-		return [hair.animate(frames, { duration, fill: "forwards" })];
+		return [target.animate(frames, { duration, fill: "forwards" })];
 	};
 
 	/** The brim's shadow rides with the cap and is on the face only for the
@@ -210,10 +253,11 @@ export const createHatStage = (root: HTMLElement) => {
 		const box = stage.getBoundingClientRect();
 		const bounds = root.getBoundingClientRect();
 		const scale = box.width / CANVAS;
-		if (scale <= 0) return { scale: 0, out: FLOOR, in: FLOOR };
+		if (scale <= 0) return { scale: 0, out: FLOOR, in: FLOOR, up: FLOOR };
 		const right = (bounds.right - box.left) / scale - boxes.E.x + 24;
 		const left = boxes.A.x + boxes.A.w + (box.left - bounds.left) / scale + 24;
-		return { scale, out: Math.max(FLOOR, right), in: Math.max(FLOOR, left) };
+		const up = boxes.C.y + boxes.C.h + (box.top - bounds.top) / scale + 24;
+		return { scale, out: Math.max(FLOOR, right), in: Math.max(FLOOR, left), up };
 	};
 
 	/** Jump straight to a role (reduced motion, or recovering). */
@@ -317,5 +361,114 @@ export const createHatStage = (root: HTMLElement) => {
 		stage.classList.remove("is-flying");
 	};
 
-	return { stage, pace, loadBare, warmRole, toss, showInstantly };
+	/** Stop a flight in mid-air and put every flying layer away. */
+	const halt = () => {
+		cancelAll([...leaving, ...arriving].map(({ image }) => image));
+		cancelAll([shade, hair]);
+		stage.classList.remove("is-flying");
+	};
+
+	/**
+	 * Only the landing half of `toss`: a hat flies in (or, with
+	 * `from: "above"`, drops) onto a head that is already bare. For pages that take the old hat away themselves and show
+	 * their own photographs under this stage (the career pages' photo cards):
+	 * `photo` is that page's hat-on photograph, registered with this stage
+	 * over its own hat-off one. It is hidden at once and eases in at contact,
+	 * the way `toss` settles its own. Resolves false if it was called off;
+	 * rejects if `halt` stops it in the air.
+	 */
+	const land = async (
+		to: Pick<ClientHatRole, "assets">,
+		photo: HTMLImageElement,
+		{ from = "left", hair: ownHair, delay = 0, wanted = () => true }: LandOptions = {}
+	) => {
+		photo.style.opacity = "0";
+		const launchAt = performance.now() + delay;
+		await Promise.all([
+			loadBare(),
+			...arriving.map(({ image, pose }) => swapSource(image, to.assets.poses[pose])),
+			ready(photo),
+		]);
+		await sleep(Math.max(0, launchAt - performance.now()));
+		if (!wanted()) return false;
+		stage.classList.add("is-flying");
+
+		const { scale, in: reachIn, up } = reachFor();
+		const drop = from === "above";
+		// the drop is a short trip on a close-up, so it is quicker than the arc
+		const entryDuration = pace(drop ? 335 : 760);
+		const forwards = { duration: entryDuration, fill: "forwards" } as const;
+		const facing = arriving.find(({ pose }) => pose === "C")?.image;
+		const arrival =
+			drop && facing
+				? [
+						facing.animate(dropPath(up, scale, DROP_TILT), forwards),
+						facing.animate([{ opacity: 1 }, { opacity: 1 }], forwards),
+					]
+				: fly(arriving, true, reachIn, scale, entryDuration);
+		// the brim's shadow comes down with the cap, without its tilt
+		const shadow =
+			drop && shade
+				? [
+						shade.animate(dropPath(up, scale, 0), forwards),
+						shade.animate(
+							[
+								{ opacity: 0 },
+								{
+									opacity: 0,
+									offset: dropProgressAt(SHADE_REACH),
+									easing: "cubic-bezier(.3,0,.5,1)",
+								},
+								{ opacity: 1 },
+							],
+							forwards
+						),
+					]
+				: flyShade(true, reachIn, scale, entryDuration);
+		const loose = ownHair ?? hair;
+		const company = [
+			...shadow,
+			...fadeHair(true, entryDuration, loose, drop ? dropProgressAt(HAIR_REACH) : undefined),
+		];
+		const companyDone = Promise.all(company.map((animation) => animation.finished));
+		// a halt rejects both: the caller hears of it once, from the await below
+		companyDone.catch(() => undefined);
+
+		// Contact: the hat-on photograph eases in over pose C, then the
+		// flying cap eases away beneath it.
+		await Promise.all(arrival.map((animation) => animation.finished));
+		const arrivedC = arriving.find(({ pose }) => pose === "C")?.image;
+		const settle = [
+			photo.animate([{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], {
+				duration: pace(SETTLE_IN),
+				easing: "cubic-bezier(.3,0,.3,1)",
+				fill: "forwards",
+			}),
+			arrivedC?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], {
+				duration: pace(SETTLE_IN),
+				fill: "forwards",
+			}),
+			// `photo` lies under this stage and has the brim's shadow in it:
+			// the flying shadow hands over to it exactly as it eases in, so
+			// the shadow is never doubled (a dark flash after landing)
+			shade?.animate([{ opacity: 1 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], {
+				duration: pace(SETTLE_IN),
+				easing: "cubic-bezier(.3,0,.3,1)",
+				fill: "forwards",
+			}),
+		];
+		await settle[0]?.finished;
+		photo.style.opacity = "";
+		settle.forEach((animation) => animation?.cancel());
+		cancelAll([shade, ...arriving.map(({ image }) => image)]);
+
+		await companyDone;
+		// the page showed its own hair by an inline style: off, with the cap on
+		if (ownHair) ownHair.style.opacity = "";
+		cancelAll([shade, loose]);
+		stage.classList.remove("is-flying");
+		return true;
+	};
+
+	return { stage, pace, loadBare, warmRole, toss, land, halt, showInstantly };
 };
