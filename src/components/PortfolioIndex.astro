@@ -350,7 +350,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 
 		<!-- Focused view of one piece -->
 		<dialog class="pf-modal" aria-labelledby="pf-rec-h" data-pf-record>
-			<div class="pf-modal-panel">
+			<div class="pf-modal-panel" tabindex="-1" data-pf-panel>
 				<div class="pf-modal-bar">
 					<nav aria-label="Breadcrumb" class="pf-crumbs">
 						<ol>
@@ -360,11 +360,23 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 								<select id="pf-crumb-select" data-pf-crumb-select></select>
 								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
 							</li>
-							<li><span aria-current="page" data-pf-rec="crumbTitle"></span></li>
+							<li class="pf-crumb-pick">
+								<label class="sr-only" for="pf-piece-select">Piece</label>
+								<select id="pf-piece-select" data-pf-piece-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
+							<li class="pf-crumb-pick pf-crumb-img" hidden data-pf-img-crumb>
+								<label class="sr-only" for="pf-img-select">Image</label>
+								<select id="pf-img-select" data-pf-img-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
 						</ol>
 					</nav>
 					<div class="pf-modal-tools">
 						<p class="pf-modal-keys" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> browse · <kbd>F</kbd> full screen</p>
+						<button type="button" class="pf-icon-btn pf-round" hidden aria-label="Back to all images" title="All images (Esc)" data-pf-grid>
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="14" width="6.5" height="6.5" rx="1.25"></rect></svg>
+						</button>
 						<p class="pf-modal-pos" data-pf-rec="pos"></p>
 						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
@@ -394,6 +406,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 					</div>
 					<div class="pf-record-media" data-pf-rec="media"></div>
 				</div>
+				<figure class="pf-stage" hidden data-pf-stage>
+					<img alt="" data-pf-stage-img />
+					<figcaption data-pf-stage-cap></figcaption>
+				</figure>
 			</div>
 			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
@@ -1134,6 +1150,23 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			display: none;
 		}
 	}
+	.pf-crumb-pick[hidden] {
+		display: none;
+	}
+	/* One image in focus: the image menu says where you are */
+	.pf-modal[data-img="true"] :is(.pf-modal-keys, .pf-modal-pos) {
+		display: none;
+	}
+	.pf-crumbs ol {
+		flex-wrap: nowrap;
+	}
+	.pf-crumbs li {
+		flex: 0 1 auto;
+	}
+	#pf-piece-select {
+		font-weight: 600;
+		max-width: 30ch;
+	}
 	.pf-crumbs [aria-current] {
 		font-weight: 600;
 		overflow: hidden;
@@ -1286,6 +1319,87 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+
+	/* Pieces with several images open as a gallery first */
+	.pf-record-media.pf-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 14px;
+		align-items: start;
+	}
+	.pf-record-media.pf-grid h3 {
+		grid-column: 1 / -1;
+	}
+	.pf-grid-btn {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 1px solid var(--pf-line-soft);
+		border-radius: 10px;
+		overflow: hidden;
+		background: var(--pf-thumb);
+		cursor: zoom-in;
+		aspect-ratio: 4 / 3;
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
+	}
+	.pf-grid-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 20px rgb(0 0 0 / 0.12);
+	}
+	.pf-record-media.pf-grid .pf-grid-btn img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	/* One image in focus: it fills the view */
+	.pf-modal[data-img="true"] .pf-modal-body {
+		display: none;
+	}
+	.pf-stage {
+		flex: 1 1 auto;
+		min-height: 0;
+		margin: 0;
+		padding: 20px 24px 16px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+	}
+	.pf-stage[hidden] {
+		display: none;
+	}
+	.pf-stage img {
+		min-height: 0;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 6px;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+	}
+	.pf-stage figcaption {
+		font-size: 14px;
+		color: var(--pf-soft);
+	}
+	.pf-stage figcaption:empty {
+		display: none;
+	}
+	.pf-modal-panel:focus {
+		outline: none;
+	}
+	/* Focus rings show briefly, then fade, so stepping with the keys
+	   doesn't leave a box sitting on a button */
+	@keyframes pf-ring-fade {
+		to {
+			outline-color: transparent;
+		}
+	}
+	.pf-modal :is(button, a, select):focus-visible,
+	.pf-app :is(button, a, input):focus-visible {
+		animation: pf-ring-fade 0.4s ease-out 0.8s forwards;
 	}
 
 	/* Full screen: the focused view fills the window */
@@ -1695,10 +1809,62 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			if (sectionSelect.value) select(sectionSelect.value, { replace: true });
 		});
 
+		// The piece menu: the other pieces in this section, to jump ahead.
+		const pieceSelect = record.querySelector("[data-pf-piece-select]") as HTMLSelectElement;
+		function fillPieces(it: ClientItem) {
+			pieceSelect.replaceChildren();
+			sequence()
+				.filter((id) => groupIdFor(data.items[id]) === groupIdFor(it))
+				.forEach((id) => {
+					const opt = document.createElement("option");
+					opt.value = id;
+					opt.textContent = data.items[id].title;
+					opt.selected = id === it.id;
+					pieceSelect.append(opt);
+				});
+		}
+		pieceSelect.addEventListener("change", () => {
+			if (pieceSelect.value) select(pieceSelect.value, { replace: true });
+		});
+
+		// One image in focus. null means the piece's overview (its gallery).
+		const stage = record.querySelector<HTMLElement>("[data-pf-stage]")!;
+		const stageImg = stage.querySelector("[data-pf-stage-img]") as HTMLImageElement;
+		const imgCrumb = record.querySelector<HTMLElement>("[data-pf-img-crumb]")!;
+		const imgSelect = record.querySelector("[data-pf-img-select]") as HTMLSelectElement;
+		const gridBtn = record.querySelector<HTMLElement>("[data-pf-grid]")!;
+		let images: ClientItem["media"] = [];
+		let imgIndex: number | null = null;
+		let imgOpener: HTMLElement | null = null;
+		function showImage(n: number | null) {
+			imgIndex = n === null ? null : Math.max(0, Math.min(images.length - 1, n));
+			const on = imgIndex !== null;
+			record.dataset.img = String(on);
+			stage.hidden = !on;
+			imgCrumb.hidden = !on;
+			gridBtn.hidden = !on;
+			if (imgIndex !== null) {
+				const m = images[imgIndex];
+				stageImg.src = m.src;
+				stageImg.alt = m.alt;
+				(stage.querySelector("[data-pf-stage-cap]") as HTMLElement).textContent = m.group || "";
+				imgSelect.value = String(imgIndex);
+				[imgIndex - 1, imgIndex + 1].forEach((k) => {
+					if (images[k]) new Image().src = images[k].src;
+				});
+			} else {
+				stageImg.removeAttribute("src");
+				if (imgOpener && document.contains(imgOpener)) imgOpener.focus({ preventScroll: true });
+			}
+			const it = state.sel ? data.items[state.sel] : undefined;
+			if (it) updateSteps(it);
+		}
+		imgSelect.addEventListener("change", () => showImage(Number(imgSelect.value)));
+
 		function fillRecord(it: ClientItem) {
 			const q = (k: string) => record.querySelector<HTMLElement>(`[data-pf-rec="${k}"]`)!;
 			fillSections(it);
-			q("crumbTitle").textContent = it.title;
+			fillPieces(it);
 			q("title").textContent = it.title;
 			q("caption").textContent = it.caption;
 			const live = q("url") as HTMLAnchorElement;
@@ -1746,11 +1912,43 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				media.append(fig);
 			}
 			// A video's only image is its thumbnail, which the player already shows.
-			const images = embed && embed.kind !== "site" && it.media.length <= 1 ? [] : it.media;
+			images = embed && embed.kind !== "site" && it.media.length <= 1 ? [] : it.media;
+			imgSelect.replaceChildren();
+			images.forEach((m, n) => {
+				const opt = document.createElement("option");
+				opt.value = String(n);
+				opt.textContent = `${n + 1} of ${images.length}`;
+				if (m.group) opt.label = `${n + 1} of ${images.length} · ${m.group}`;
+				imgSelect.append(opt);
+			});
+			imgIndex = null;
+			imgOpener = null;
+			record.dataset.img = "false";
+			stage.hidden = true;
+			imgCrumb.hidden = true;
+			gridBtn.hidden = true;
+			// Several images: a gallery first; pick one to see it on its own.
+			const gallery = images.length > 1;
+			media.classList.toggle("pf-grid", gallery);
 			let lastGroup: string | undefined;
-			images.forEach((m) => {
+			images.forEach((m, n) => {
 				if (m.group && m.group !== lastGroup) media.append(el("h3", m.group));
 				lastGroup = m.group;
+				if (gallery) {
+					const b = el("button") as HTMLButtonElement;
+					b.type = "button";
+					b.className = "pf-grid-btn";
+					b.dataset.pfImg = String(n);
+					b.setAttribute("aria-label", `${m.alt} (view on its own)`);
+					const thumb = el("img") as HTMLImageElement;
+					thumb.src = m.src;
+					thumb.alt = "";
+					thumb.loading = "lazy";
+					thumb.decoding = "async";
+					b.append(thumb);
+					media.append(b);
+					return;
+				}
 				const a = el("a") as HTMLAnchorElement;
 				a.href = m.src;
 				a.target = "_blank";
@@ -1782,6 +1980,22 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		}
 
 		function updateSteps(it: ClientItem) {
+			if (imgIndex !== null) {
+				const i = imgIndex;
+				const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+				btns.forEach((b) => {
+					const back = b.dataset.pfStep === "-1";
+					const ok = back ? i > 0 : i < images.length - 1;
+					b.disabled = !ok;
+					b.dataset.target = "";
+					const label = ok ? `${back ? "Previous" : "Next"} image (${back ? "←" : "→"})` : `No ${back ? "previous" : "next"} image`;
+					b.setAttribute("aria-label", label);
+					b.title = label;
+				});
+				const posEl = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+				if (posEl) posEl.textContent = `Image ${i + 1} of ${images.length}`;
+				return;
+			}
 			const ids = sequence();
 			const i = ids.indexOf(it.id);
 			const prev = i > 0 ? data.items[ids[i - 1]] : undefined;
@@ -1847,10 +2061,17 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				updateSteps(it);
 				warmNeighbours();
 				state.spy = groupIdFor(it);
+				// Refilling drops the focused thumbnail; keep focus in the view.
+				if (record.open && !record.contains(document.activeElement)) {
+					const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+					if (panel) panel.focus({ preventScroll: true });
+				}
 				if (!record.open) {
 					lockedScroll = document.documentElement.style.overflow;
 					document.documentElement.style.overflow = "hidden";
 					record.showModal();
+					const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+					if (panel) panel.focus({ preventScroll: true });
 				}
 			} else if (record.open) {
 				record.close();
@@ -1872,6 +2093,12 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		}
 
 		// However the view closes (button, Escape, backdrop), tidy up after it.
+		record.addEventListener("cancel", (event) => {
+			if (imgIndex !== null) {
+				event.preventDefault();
+				showImage(null);
+			}
+		});
 		record.addEventListener("close", () => {
 			document.documentElement.style.overflow = lockedScroll;
 			if (document.fullscreenElement === record) document.exitFullscreen().catch(() => {});
@@ -1886,6 +2113,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		});
 
 		function step(dir: number) {
+			if (imgIndex !== null) {
+				const n = imgIndex + dir;
+				if (n >= 0 && n < images.length) showImage(n);
+				return;
+			}
 			const btn = record.querySelector<HTMLButtonElement>(`[data-pf-step="${dir}"]`);
 			const target = btn ? btn.dataset.target : "";
 			if (target) select(target, { replace: true });
@@ -1922,6 +2154,18 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				event.preventDefault();
 				foldTocIfFloating();
 				jumpTo(jump.dataset.pfJump!);
+				return;
+			}
+			const imgBtn = t.closest<HTMLElement>("[data-pf-img]");
+			if (imgBtn) {
+				imgOpener = imgBtn;
+				showImage(Number(imgBtn.dataset.pfImg));
+				const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+				if (panel) panel.focus({ preventScroll: true });
+				return;
+			}
+			if (t.closest("[data-pf-grid]")) {
+				showImage(null);
 				return;
 			}
 			const stepBtn = t.closest<HTMLButtonElement>("[data-pf-step]");
