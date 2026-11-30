@@ -1,24 +1,30 @@
 ---
-// Career timeline on the homepage. No dates, images or per-job links yet:
-// career pages don't exist, so the portfolio is the one place to see the work.
+// Career timeline on the homepage. Each job links to its career page
+// (/career/<slug>, preview only for now).
 const experiences = [
 	{
 		title: "Product & Marketing Manager",
 		company: "ACR Electronics, Inc.",
 		description:
-			"Managed marketing for Bivy (satellite comms). Oversaw FCC/CE regulatory compliance, localization for 20+ countries, and reduced production costs by 8%.",
+			"Managed marketing for the Bivy satellite messenger on a ~$250K budget, cutting agency spend 30–40% while keeping return on ad spend at 4.5x+. Coordinated FCC and ISED certification for launch in the U.S. and Canada.",
+		href: "/career/bivy",
+		cta: "See the Bivy story",
 	},
 	{
 		title: "Proposal & Marketing Coordinator",
 		company: "Kepro Healthcare CM & QIO",
 		description:
-			"Directed creative production for 30+ healthcare proposals. Managed global localization for Pfizer campaigns across 88 countries.",
+			"Directed production for 30+ healthcare proposals. Coordinated campaign materials in 25 languages across 88 countries.",
+		href: "/career/kepro",
+		cta: "See the Kepro story",
 	},
 	{
 		title: "Senior Content Specialist",
 		company: "AAAS (Science Magazine)",
 		description:
-			"Saved ~$50K annually in print costs. Coordinated design/editorial teams for mobile app launch to 30,000+ readers.",
+			"Managed weekly digital issue production on deadlines that never moved. Helped launch four journals and a mobile app for 30,000+ readers.",
+		href: "/career/aaas",
+		cta: "See the Science story",
 	},
 ];
 ---
@@ -73,6 +79,12 @@ const experiences = [
 						<p class="mt-3 max-w-[40em] text-lg leading-relaxed text-slate-600 dark:text-slate-300">
 							{exp.description}
 						</p>
+						<a
+							href={exp.href}
+							class="mt-3 inline-flex min-h-[44px] items-center font-semibold text-slate-900 underline-offset-[6px] hover:underline dark:text-white"
+						>
+							{exp.cta} <span aria-hidden="true" class="ml-1">→</span>
+						</a>
 					</li>
 				))
 			}

@@ -84,11 +84,11 @@ const COLORS = {
 const bivy: Career = {
 	slug: "bivy",
 	name: "Bivy",
-	meta: "ACR Electronics · 2021–2025",
+	meta: "ACR Electronics",
 	pageTitle: "Bivy satellite messenger | Tony Rosen",
 	description:
 		"How I helped launch and sell the Bivy satellite messenger at ACR Electronics, across product, marketing, projects and operations.",
-	label: "Career · ACR Electronics · 2021–2025",
+	label: "Career · ACR Electronics",
 	title: "Bivy satellite messenger",
 	intro:
 		"Bivy is a satellite messenger for people who go where phones stop working. I helped take it from certification to customers, then ran the marketing that sold it. I joined ACR Electronics as Product Coordinator and was promoted to Product & Marketing Manager in November 2023.",
@@ -290,11 +290,11 @@ const bivy: Career = {
 const kepro: Career = {
 	slug: "kepro",
 	name: "Kepro Healthcare",
-	meta: "Proposals and marketing · 2019–2021",
+	meta: "Proposals and marketing",
 	pageTitle: "Kepro Healthcare | Tony Rosen",
 	description:
 		"How I ran production for 30+ healthcare proposals and coordinated a campaign in 25 languages at Kepro.",
-	label: "Career · Kepro Healthcare · 2019–2021",
+	label: "Career · Kepro Healthcare",
 	title: "Healthcare proposals and a global campaign",
 	intro:
 		"Kepro manages healthcare quality and care-management programs. I directed production for more than 30 of its proposals and coordinated campaign materials in 25 languages across 88 countries, where accuracy and deadlines both mattered.",
@@ -416,11 +416,11 @@ const kepro: Career = {
 const aaas: Career = {
 	slug: "aaas",
 	name: "Science Magazine",
-	meta: "AAAS · 2008–2018",
+	meta: "AAAS",
 	pageTitle: "Science Magazine | Tony Rosen",
 	description:
 		"Ten years of weekly production at Science Magazine (AAAS), four journal launches and a mobile app for 30,000+ readers.",
-	label: "Career · Science Magazine (AAAS) · 2008–2018",
+	label: "Career · AAAS",
 	title: "Science Magazine",
 	intro:
 		"For ten years I helped get Science out the door every week, on deadlines that never moved. Along the way I helped launch four new journals and a mobile app for more than 30,000 readers.",

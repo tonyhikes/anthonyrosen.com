@@ -2,14 +2,15 @@
 /**
  * Career pages: /career/bivy, /career/kepro, /career/aaas. Built from the
  * design "Bivy hat by hat · D" (intro and hat tabs, by Fable) and the
- * artboard "Career page · Bivy" (outcomes, case studies, gallery, banner,
- * next link). Outcomes, case studies and the gallery follow the chosen hat.
+ * artboard "Career page · Bivy" (outcomes, case studies, gallery with a
+ * closing portfolio card, next link). "What I did" and Outcomes follow the chosen hat; case
+ * studies and the gallery stay the same for every hat.
  *
  * PREVIEW ONLY: the copy is a draft for Tony to approve, so these pages are
  * hidden from search engines and the sitemap, and nothing on the live site
- * links to them. To launch: remove `noindex` here, remove the `/career/`
- * sitemap filter in `astro.config.mjs`, show the Work menu on every page
- * (`workMenu` in `Layout.astro`), and link the pages from `Experience.astro`.
+ * links to them except the navbar's Work menu. To launch: remove `noindex`
+ * here, remove the `/career/` sitemap filter in `astro.config.mjs`, and link
+ * the pages from `Experience.astro`.
  */
 import Layout from "../../layouts/Layout.astro";
 import CareerCrumbs from "../../components/career/CareerCrumbs.astro";
@@ -32,7 +33,7 @@ interface Props {
 const { career, next } = Astro.props;
 ---
 
-<Layout title={career.pageTitle} description={career.description} noindex workMenu>
+<Layout title={career.pageTitle} description={career.description} noindex>
 	<link
 		slot="head"
 		rel="preload"
@@ -80,18 +81,10 @@ const { career, next } = Astro.props;
 			label={`Hats ${career.at}`}
 			hats={career.hats}
 		>
-			<CareerWork career={career} />
+			<CareerWork career={career} part="outcomes" />
 		</CareerHats>
 
-		<section class="cb" aria-labelledby="banner-h">
-			<div class="cb-in">
-				<div>
-					<h2 id="banner-h">{career.banner.title}</h2>
-					<p>{career.banner.line}</p>
-				</div>
-				<a href="/#portfolio">{career.banner.cta}</a>
-			</div>
-		</section>
+		<CareerWork career={career} part="work" />
 
 		<nav class="cn" aria-label="More career">
 			<a href="/#work-overview" class="cn-all">← All career</a>
@@ -202,23 +195,32 @@ const { career, next } = Astro.props;
 		color: var(--muted);
 	}
 
+	/* the facts read as quiet metadata, not as copy */
 	.ci-facts {
 		flex: 1 1 300px;
 		margin: 0;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 18px 24px;
-		font-size: 15px;
+		gap: 14px 24px;
+		font-size: 14px;
+		line-height: 1.45;
+	}
+
+	.ci-facts > div {
+		padding-top: 10px;
+		border-top: 1px solid var(--rule);
 	}
 
 	.ci-facts dt {
-		font-size: 12px;
+		font-size: 11px;
+		letter-spacing: 0.1em;
 		color: var(--soft);
 	}
 
 	.ci-facts dd {
 		margin: 4px 0 0;
-		font-weight: 500;
+		font-weight: 400;
+		color: var(--soft);
 	}
 
 	.ci-featured {
@@ -240,60 +242,6 @@ const { career, next } = Astro.props;
 		margin: 12px 4px 0;
 		font-size: 14px;
 		color: var(--soft);
-	}
-
-	/* ---- portfolio banner ---- */
-	.cb {
-		max-width: 1240px;
-		margin: 0 auto;
-		padding: 24px 32px 56px;
-	}
-
-	.cb-in {
-		background: var(--card);
-		border: 1px solid var(--rule);
-		border-radius: 28px;
-		padding: clamp(28px, 4vw, 48px);
-		display: flex;
-		flex-wrap: wrap;
-		gap: 24px 48px;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.cb-in > div {
-		flex: 999 1 420px;
-		min-width: 0;
-	}
-
-	.cb h2 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: 28px;
-		line-height: 1.2;
-	}
-
-	.cb p {
-		margin: 10px 0 0;
-		color: var(--muted);
-	}
-
-	.cb a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 48px;
-		padding: 0 24px;
-		border-radius: 999px;
-		background: var(--ink);
-		color: var(--paper);
-		text-decoration: none;
-		font-weight: 600;
-		font-size: 16px;
-	}
-
-	.cb a:hover {
-		opacity: 0.9;
 	}
 
 	/* ---- next career ---- */
@@ -347,7 +295,6 @@ const { career, next } = Astro.props;
 		text-underline-offset: 6px;
 	}
 
-	.cb a:focus-visible,
 	.cn a:focus-visible {
 		outline: 3px solid var(--ink);
 		outline-offset: 3px;
@@ -369,10 +316,6 @@ const { career, next } = Astro.props;
 		.ci-featured {
 			aspect-ratio: 4 / 3;
 			border-radius: 20px;
-		}
-
-		.cb {
-			padding: 16px 20px 48px;
 		}
 
 		.cn {

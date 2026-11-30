@@ -1,12 +1,6 @@
 ---
 import { careers } from "../data/career";
 
-interface Props {
-	/** the Work menu (career pages and projects); only the career pages show it for now */
-	workMenu?: boolean;
-}
-
-const { workMenu = false } = Astro.props;
 const projects = [
 	{
 		name: "Alzheimer's for Amateurs",
@@ -48,7 +42,7 @@ const viewHref = (view: string) =>
 			<!-- Desktop Links -->
 			<div class="navbar-desktop-links items-center gap-8">
 				{
-					workMenu && (
+					(
 						<div class="nav-work" data-work-menu>
 							<button
 								type="button"
@@ -197,7 +191,7 @@ const viewHref = (view: string) =>
 	>
 		<div class="space-y-1 px-4 pt-2 pb-4">
 			{
-				workMenu && (
+				(
 					<>
 						<p class="px-3 pt-2 text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">Career</p>
 						{careers.map((career) => (
@@ -207,6 +201,15 @@ const viewHref = (view: string) =>
 								class="block rounded-md px-3 py-2 text-base font-medium text-slate-700 hover:bg-gray-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800"
 							>
 								{career.name}
+							</a>
+						))}
+						<p class="px-3 pt-3 text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">Projects</p>
+						{projects.map((project) => (
+							<a
+								href={project.href}
+								class="block rounded-md px-3 py-2 text-base font-medium text-slate-700 hover:bg-gray-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800"
+							>
+								{project.name}
 							</a>
 						))}
 						<p class="px-3 pt-3 text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">More</p>
@@ -446,8 +449,9 @@ const viewHref = (view: string) =>
 		);
 	});
 
-	// The menu's dialog links (Resume) close it too
-	menu?.querySelectorAll("[data-contact-dialog-open]").forEach((link) => {
+	// Every link closes the menu: some only open a dialog (Resume) or change
+	// the hash (Portfolio, How it's made) without leaving the page
+	menu?.querySelectorAll("a").forEach((link) => {
 		link.addEventListener("click", () => {
 			menu.classList.add("hidden");
 			btn?.setAttribute("aria-expanded", "false");

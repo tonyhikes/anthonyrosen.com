@@ -17,18 +17,19 @@ Tony Rosen's personal site, anthonyrosen.com (Astro 5 on Vercel). See `CLAUDE.md
 ## How the career pages work
 
 - One route, `src/pages/career/[slug].astro`, builds all three pages from `src/data/career.ts` (all copy, facts, hat colors, outcomes, case studies, and which portfolio pieces show under each hat).
-- Order on the page: breadcrumb (Home / Career / job ▾, a quiet menu of the other career pages), intro with facts and a featured image, the hat tabs, then Outcomes, Case studies and "Work at <company>", then the portfolio banner and the next-career link.
-- The hat tabs (`CareerHats.astro`, `scripts/career/hat-deck.ts`) control everything below them: `CareerWork.astro` renders one block per hat (`data-hat-copy`) inside the hats section's slot, so the sticky tab bar stays in view and the blocks fade in with the hat (`data-swap`).
-- The galleries come from the shared portfolio (`portfolio.json`) by entry id, with type filters, and each piece opens in the portfolio (`/#portfolio/<id>`).
+- Order on the page: breadcrumb (Home / Career / job ▾, a quiet menu of the other career pages), intro with metadata facts and a featured image, the hat tabs (not sticky), then Case studies, "Work at <company>" (ending in a two-card-wide "it's all in the portfolio" card) and the next-career link. No dates in the overline or menus (Tony).
+- Only "What I did", Result and Outcomes change with the hat tab (Tony): `CareerWork.astro` `part="outcomes"` renders one block per hat (`data-hat-copy`) in `CareerHats`' slot. Case studies and the gallery (`part="work"`) are the same for every tab.
+- The gallery is every piece listed under any hat, from the shared portfolio (`portfolio.json`) by entry id, with type filters; each piece opens in the portfolio (`/#portfolio/<id>`).
 - Case studies open in place (`<details>`), with the situation, what Tony did and the result.
-- The navbar's Work menu (Career + Projects) shows only on the career pages for now (`Layout` `workMenu`).
-- Hidden from search: `noindex`, and `/career/` is filtered out of the sitemap in `astro.config.mjs`. Nothing on the live site links to these pages.
+- The navbar's Work menu (Career + Projects) is on every page (desktop dropdown, `scripts/career/menu.ts`; groups in the phone menu).
+- The homepage career timeline (`Experience.astro`) links each job to its page, and its descriptions now use only verified claims.
+- Hidden from search: `noindex`, and `/career/` is filtered out of the sitemap in `astro.config.mjs`. Only this branch links to them; nothing is live.
 
 ## Next steps
 
 1. Tony reviews the preview and approves or edits the copy in `src/data/career.ts`.
 2. Tony picks real featured photographs (Bivy currently shows the website capture, Kepro a deck slide, Science a feature spread).
-3. To launch: remove `noindex` from `[slug].astro`, remove the `/career/` sitemap filter, decide whether the Work menu shows on every page, link the pages from `Experience.astro`, then merge.
+3. To launch (only when Tony says so): remove `noindex` from `[slug].astro`, remove the `/career/` sitemap filter, then merge.
 
 ## Waiting on Tony
 

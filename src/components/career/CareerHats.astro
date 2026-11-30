@@ -225,8 +225,8 @@ const icons: Record<string, string> = {
 		</div>
 	</div>
 
-	<!-- sections that follow the chosen hat (each block marked data-hat-copy)
-	     sit inside this section, so the tab bar stays in view over them -->
+	<!-- more blocks that follow the chosen hat (each marked data-hat-copy),
+	     e.g. the outcomes -->
 	<slot />
 </section>
 
@@ -258,10 +258,6 @@ const icons: Record<string, string> = {
 
 	/* ---- tabs ---- */
 	.ch-tabbar {
-		position: sticky;
-		/* below the site's fixed navbar */
-		top: 64px;
-		z-index: 30;
 		background: var(--paper);
 		border-top: 1px solid var(--rule);
 		border-bottom: 1px solid var(--rule);

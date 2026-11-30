@@ -1,9 +1,10 @@
 ---
 /**
- * The career page's work, hat by hat: outcomes, case studies and a gallery
- * of portfolio pieces. One block per hat; the hat tabs in `CareerHats`
- * show the block for the chosen hat (`data-hat-copy`) and fade it in
- * (`data-swap`), so this sits inside that section, in its slot.
+ * The career page's outcomes, case studies and gallery. Outcomes follow the
+ * chosen hat: one block per hat, shown by the hat tabs in `CareerHats`
+ * (`data-hat-copy`, faded in with `data-swap`), so that part sits inside
+ * the hats section, in its slot. Case studies and the gallery (portfolio
+ * pieces) are the same for every hat.
  * From the artboard "Career page · Bivy" on Tony's design canvas.
  */
 import type { Career } from "../../data/career";
@@ -11,9 +12,13 @@ import { portfolio, type PortfolioEntry } from "../../data/portfolio";
 
 interface Props {
 	career: Career;
+	/** "outcomes": one block per hat, shown with the chosen hat (inside the
+	 * hats section). "work": case studies and the gallery, the same for
+	 * every hat. */
+	part: "outcomes" | "work";
 }
 
-const { career } = Astro.props;
+const { career, part } = Astro.props;
 
 const TYPE_LABEL: Record<string, string> = {
 	web: "Website",
@@ -37,6 +42,11 @@ const pieces = (ids: string[]) =>
 const shortTitle = (entry: PortfolioEntry) => entry.title.replace(/^[A-Z][\w ]*:\s+/, "");
 const thumb = (entry: PortfolioEntry) => entry.media?.[0];
 const isCapture = (entry: PortfolioEntry) => thumb(entry)?.kind === "capture";
+// every hat's case studies, and every piece once, in hat order
+const cases = career.hats.flatMap((hat) => hat.cases.map((item) => ({ hat, item })));
+const items = pieces([...new Set(career.hats.flatMap((hat) => hat.gallery))]);
+const types = [...new Set(items.map((entry) => entry.type))];
+
 const note = (entry: PortfolioEntry) => {
 	if (entry.summary) return entry.summary;
 	const count = entry.media?.length ?? 0;
@@ -48,130 +58,120 @@ const note = (entry: PortfolioEntry) => {
 ---
 
 {
-	career.hats.map((hat, index) => {
-		const items = pieces(hat.gallery);
-		const types = [...new Set(items.map((entry) => entry.type))];
-		const id = (name: string) => `${name}-${hat.key}`;
-		return (
-			<div
-				class="cw"
-				data-hat-copy={hat.key}
-				data-swap
-				hidden={index !== 0}
-				style={`--hat-ink: ${hat.ink}; --hat-tint: ${hat.tint}; --hat-deep: ${hat.deep}`}
-			>
-				<section class="cw-outcomes" aria-labelledby={id("outcomes-h")}>
-					<h2 id={id("outcomes-h")} class="cw-h">
-						<span class="cw-kicker">{hat.label}</span>
-						Outcomes
-					</h2>
-					<ul>
-						{hat.outcomes.map((line) => (
-							<li>{line}</li>
-						))}
-					</ul>
-				</section>
-
-				<section class="cw-cases" aria-labelledby={id("cases-h")}>
-					<h2 id={id("cases-h")} class="cw-h">
-						<span class="cw-kicker">{hat.label}</span>
-						{hat.cases.length === 1 ? "Case study" : "Case studies"}
-					</h2>
-					<p class="cw-lede">How the biggest pieces of this hat came together.</p>
-					<ul class="cw-case-list" data-count={hat.cases.length}>
-						{hat.cases.map((item) => (
-							<li>
-								<details class="cw-case">
-									<summary>
-										<span class="cw-stat" aria-hidden="true">
-											<strong>{item.stat.value}</strong>
-											<span>{item.stat.label}</span>
-										</span>
-										<span class="cw-case-text">
-											<span class="career-label cw-tag">
-												{hat.label}
-												{item.note && ` · ${item.note}`}
-											</span>
-											<span class="cw-case-title">{item.title}</span>
-											<span class="cw-case-line">{item.line}</span>
-											<span class="cw-more">
-												<span class="cw-open">Read the case study</span>
-												<span class="cw-close">Close</span>
-											</span>
-										</span>
-									</summary>
-									<div class="cw-case-body">
-										<div>
-											<h3 class="career-label">The situation</h3>
-											<p>{item.situation}</p>
-										</div>
-										<div>
-											<h3 class="career-label">What I did</h3>
-											<ul>
-												{item.did.map((line) => (
-													<li>{line}</li>
-												))}
-											</ul>
-										</div>
-										<div class="cw-case-result">
-											<h3 class="career-label">Result</h3>
-											<p>{item.result}</p>
-										</div>
-									</div>
-								</details>
-							</li>
-						))}
-					</ul>
-				</section>
-
-				<section class="cw-gallery" aria-labelledby={id("gallery-h")} data-gallery>
-					<div class="cw-gallery-head">
-						<h2 id={id("gallery-h")} class="cw-h">
-							<span class="cw-kicker">{hat.label}</span>
-							Work {career.at}
-						</h2>
-						{types.length > 1 && (
-							<div class="cw-filters" role="group" aria-label={`Filter ${hat.label} work`}>
-								<button type="button" aria-pressed="true" data-filter="all">
-									All
-								</button>
-								{types.map((type) => (
-									<button type="button" aria-pressed="false" data-filter={type}>
-										{typeLabel(type)}
-									</button>
-								))}
-							</div>
-						)}
-					</div>
-					{items.length === 0 ? (
-						<p class="cw-lede">{hat.galleryNote ?? "The public pieces for this hat are in the portfolio."}</p>
-					) : (
-						<ul class="cw-grid">
-							{items.map((entry) => {
-								const image = thumb(entry);
-								return (
-									<li data-type={entry.type}>
-										<a class="cw-piece" href={`/#portfolio/${entry.id}`}>
-											<span class="cw-thumb" data-capture={isCapture(entry) ? "" : undefined}>
-												{image ? (
-													<img src={image.src} alt="" loading="lazy" decoding="async" />
-												) : (
-													<span class="cw-thumb-text">{typeLabel(entry.type)}</span>
-												)}
-											</span>
-											<span class="career-label cw-tag">{typeLabel(entry.type)}</span>
-											<span class="cw-piece-title">{shortTitle(entry)}</span>
-											<span class="cw-piece-note">{note(entry)}</span>
-										</a>
-									</li>
-								);
-							})}
-						</ul>
-					)}
-				</section>
+	part === "outcomes" &&
+		career.hats.map((hat, index) => (
+			<div class="cw-outcomes" data-hat-copy={hat.key} data-swap hidden={index !== 0}>
+				<h4 class="career-label">Outcomes</h4>
+				<ul>
+					{hat.outcomes.map((line) => (
+						<li>{line}</li>
+					))}
+				</ul>
 			</div>
-		);
-	})
+		))
+}
+
+{
+	part === "work" && (
+		<div class="cw-static">
+			<section class="cw-cases" aria-labelledby="cases-h">
+				<h2 id="cases-h" class="cw-h">
+					{cases.length === 1 ? "Case study" : "Case studies"}
+				</h2>
+				<p class="cw-lede">How the biggest pieces of this job came together.</p>
+				<ul class="cw-case-list" data-count={cases.length}>
+					{cases.map(({ hat, item }) => (
+						<li data-hat style={`--hat-ink: ${hat.ink}; --hat-tint: ${hat.tint}; --hat-deep: ${hat.deep}`}>
+							<details class="cw-case">
+								<summary>
+									<span class="cw-stat" aria-hidden="true">
+										<strong>{item.stat.value}</strong>
+										<span>{item.stat.label}</span>
+									</span>
+									<span class="cw-case-text">
+										<span class="career-label cw-tag">
+											{hat.label}
+											{item.note && ` · ${item.note}`}
+										</span>
+										<span class="cw-case-title">{item.title}</span>
+										<span class="cw-case-line">{item.line}</span>
+										<span class="cw-more">
+											<span class="cw-open">Read the case study</span>
+											<span class="cw-close">Close</span>
+										</span>
+									</span>
+								</summary>
+								<div class="cw-case-body">
+									<div>
+										<h3 class="career-label">The situation</h3>
+										<p>{item.situation}</p>
+									</div>
+									<div>
+										<h3 class="career-label">What I did</h3>
+										<ul>
+											{item.did.map((line) => (
+												<li>{line}</li>
+											))}
+										</ul>
+									</div>
+									<div class="cw-case-result">
+										<h3 class="career-label">Result</h3>
+										<p>{item.result}</p>
+									</div>
+								</div>
+							</details>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="cw-gallery" aria-labelledby="gallery-h" data-gallery>
+				<div class="cw-gallery-head">
+					<h2 id="gallery-h" class="cw-h">Work {career.at}</h2>
+					{types.length > 1 && (
+						<div class="cw-filters" role="group" aria-label="Filter the work">
+							<button type="button" aria-pressed="true" data-filter="all">
+								All
+							</button>
+							{types.map((type) => (
+								<button type="button" aria-pressed="false" data-filter={type}>
+									{typeLabel(type)}
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+				<ul class="cw-grid">
+					{items.map((entry) => {
+						const image = thumb(entry);
+						return (
+							<li data-type={entry.type}>
+								<a class="cw-piece" href={`/#portfolio/${entry.id}`}>
+									<span class="cw-thumb" data-capture={isCapture(entry) ? "" : undefined}>
+										{image ? (
+											<img src={image.src} alt="" loading="lazy" decoding="async" />
+										) : (
+											<span class="cw-thumb-text">{typeLabel(entry.type)}</span>
+										)}
+									</span>
+									<span class="career-label cw-tag">{typeLabel(entry.type)}</span>
+									<span class="cw-piece-title">{shortTitle(entry)}</span>
+									<span class="cw-piece-note">{note(entry)}</span>
+								</a>
+							</li>
+						);
+					})}
+					<li class="cw-more-card">
+						<a href="/#portfolio">
+							<span class="cw-more-title">{career.banner.title}</span>
+							<span class="cw-more-line">{career.banner.line}</span>
+							<span class="cw-more-cta">{career.banner.cta} →</span>
+						</a>
+					</li>
+				</ul>
+			</section>
+		</div>
+	)
 }
 
 <script>
@@ -192,8 +192,24 @@ const note = (entry: PortfolioEntry) => {
 </script>
 
 <style>
-	.cw[hidden] {
+	.cw-outcomes[hidden] {
 		display: none;
+	}
+
+	.cw-static {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 0 32px;
+	}
+
+	/* each case study carries its hat's colors */
+	.cw-static [data-hat] {
+		--hat-word: var(--hat-ink);
+	}
+
+	:global(.dark) .cw-static [data-hat] {
+		--hat-word: var(--hat-deep);
+		--hat-tint: color-mix(in srgb, var(--hat-ink) 55%, #0b1120) !important;
 	}
 
 	.cw-h {
@@ -204,52 +220,38 @@ const note = (entry: PortfolioEntry) => {
 		line-height: 1.15;
 	}
 
-	.cw-kicker {
-		display: block;
-		margin-bottom: 8px;
-		font-family: var(--font-sans, inherit);
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--hat-word);
-	}
-
 	.cw-lede {
 		margin: 8px 0 28px;
 		color: var(--muted);
 	}
 
-	/* ---- outcomes ---- */
+	/* ---- outcomes (in the hat panel, under "What I did") ---- */
 	.cw-outcomes {
-		padding: 88px 0 40px;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 24px 64px;
+		padding-top: 40px;
 	}
 
-	.cw-outcomes .cw-h {
-		flex: 1 1 260px;
+	.cw-outcomes .career-label {
+		color: var(--soft);
 	}
 
 	.cw-outcomes ul {
-		flex: 999 1 560px;
-		min-width: 0;
-		margin: 0;
+		margin: 12px 0 0;
 		padding: 0;
 		list-style: none;
 		border-top: 1px solid var(--rule);
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+		column-gap: 32px;
 	}
 
 	.cw-outcomes li {
-		padding: 18px 0;
+		padding: 14px 0;
 		border-bottom: 1px solid var(--rule);
-		font-size: 19px;
 	}
 
 	/* ---- case studies ---- */
 	.cw-cases {
-		padding: 72px 0 40px;
+		padding: 24px 0 40px;
 	}
 
 	.cw-case-list {
@@ -327,6 +329,12 @@ const note = (entry: PortfolioEntry) => {
 		box-sizing: border-box;
 	}
 
+	/* side by side (open, or a lone case study): the text takes the rest */
+	.cw-case[open] .cw-case-text,
+	.cw-case-list[data-count="1"] .cw-case-text {
+		flex: 1 1 280px;
+	}
+
 	.cw-case[open] .cw-stat {
 		flex: 0 0 260px;
 		max-width: 100%;
@@ -345,7 +353,7 @@ const note = (entry: PortfolioEntry) => {
 	}
 
 	.cw-case-text {
-		flex: 1 1 280px;
+		flex: 1 1 auto;
 		padding: 0 8px;
 		display: flex;
 		flex-direction: column;
@@ -444,7 +452,7 @@ const note = (entry: PortfolioEntry) => {
 
 	/* ---- gallery ---- */
 	.cw-gallery {
-		padding: 56px 0 24px;
+		padding: 56px 0 72px;
 	}
 
 	.cw-gallery-head {
@@ -480,15 +488,9 @@ const note = (entry: PortfolioEntry) => {
 	}
 
 	.cw-filters button[aria-pressed="true"] {
-		border-color: var(--hat-ink);
-		background: var(--hat-ink);
-		color: #fbfaf7;
-	}
-
-	:global(.dark) .cw-filters button[aria-pressed="true"] {
-		border-color: var(--hat-deep);
-		background: var(--hat-deep);
-		color: #1b1d22;
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
 	}
 
 	.cw-filters button:focus-visible,
@@ -524,7 +526,7 @@ const note = (entry: PortfolioEntry) => {
 		margin-bottom: 8px;
 		border-radius: 18px;
 		overflow: hidden;
-		background: var(--hat-tint);
+		background: var(--chip);
 		border: 1px solid var(--rule);
 		display: flex;
 		align-items: flex-end;
@@ -551,7 +553,68 @@ const note = (entry: PortfolioEntry) => {
 		font-family: var(--font-display);
 		font-weight: 600;
 		font-size: 22px;
-		color: var(--hat-word);
+		color: var(--muted);
+	}
+
+	/* the last card, two cards wide: everything else is in the portfolio */
+	.cw-more-card {
+		grid-column: span 2;
+	}
+
+	.cw-more-card a {
+		box-sizing: border-box;
+		height: 100%;
+		min-height: 220px;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 10px;
+		padding: clamp(24px, 3vw, 36px);
+		border-radius: 18px;
+		background: var(--card);
+		border: 1px solid var(--rule);
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	.cw-more-card a:hover {
+		background: var(--hover);
+	}
+
+	.cw-more-card a:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	.cw-more-title {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 28px;
+		line-height: 1.2;
+	}
+
+	.cw-more-line {
+		color: var(--muted);
+	}
+
+	.cw-more-cta {
+		margin-top: 8px;
+		font-weight: 600;
+	}
+
+	.cw-more-card a:hover .cw-more-cta {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	@media (max-width: 600px) {
+		.cw-more-card {
+			grid-column: auto;
+		}
+	}
+
+	.cw-gallery .cw-tag {
+		color: var(--soft);
 	}
 
 	.cw-piece-title {
@@ -573,14 +636,6 @@ const note = (entry: PortfolioEntry) => {
 	@media (max-width: 640px) {
 		.cw-h {
 			font-size: 30px;
-		}
-
-		.cw-outcomes {
-			padding-top: 64px;
-		}
-
-		.cw-outcomes li {
-			font-size: 17px;
 		}
 
 		.cw-case-body {
