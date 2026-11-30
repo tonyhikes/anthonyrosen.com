@@ -36,9 +36,9 @@ const BARE_IN = 300;
  * `[data-slot]` rules in CareerHats.astro. */
 const SLOT = [
 	"translateY(0) scale(1)",
-	"translateY(-18px) scale(.9)",
-	"translateY(-36px) scale(.8)",
-	"translateY(-36px) scale(.8)",
+	"translateY(-16px) scale(.9)",
+	"translateY(-32px) scale(.8)",
+	"translateY(-32px) scale(.8)",
 ];
 const SLOT_OPACITY = [1, 1, 1, 0];
 const LAST = SLOT.length - 1;
