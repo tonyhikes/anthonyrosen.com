@@ -412,6 +412,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				<figure class="pf-stage" hidden data-pf-stage>
 					<img alt="" data-pf-stage-img />
 					<figcaption data-pf-stage-cap></figcaption>
+					<div class="pf-stage-list pf-scroll" tabindex="-1" hidden data-pf-stage-list></div>
 				</figure>
 			</div>
 			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
@@ -1409,6 +1410,42 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-stage figcaption:empty {
 		display: none;
 	}
+	/* A labelled set (like one client's reports): scroll the whole set */
+	.pf-stage[data-list="true"] {
+		padding: 0;
+	}
+	.pf-stage[data-list="true"] > img,
+	.pf-stage[data-list="true"] > figcaption {
+		display: none;
+	}
+	.pf-stage-list {
+		position: relative;
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 24px 24px 48px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 24px;
+		outline: none;
+		overscroll-behavior: contain;
+	}
+	.pf-stage-list[hidden] {
+		display: none;
+	}
+	.pf-stage-list img {
+		flex: 0 0 auto;
+		display: block;
+		max-width: 100%;
+		max-height: calc(100vh - 200px);
+		max-height: calc(100dvh - 200px);
+		width: auto;
+		height: auto;
+		border-radius: 6px;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+	}
 	.pf-modal-panel:focus {
 		outline: none;
 	}
@@ -1942,9 +1979,18 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		const imgCrumb = record.querySelector<HTMLElement>("[data-pf-img-crumb]")!;
 		const imgSelect = record.querySelector("[data-pf-img-select]") as HTMLSelectElement;
 		const gridBtn = record.querySelector<HTMLElement>("[data-pf-grid]")!;
+		const stageList = record.querySelector<HTMLElement>("[data-pf-stage-list]")!;
 		let images: ClientItem["media"] = [];
 		let imgIndex: number | null = null;
 		let imgOpener: HTMLElement | null = null;
+		// A piece whose images come in labelled sets (MassHealth Reports, Oregon
+		// Health Plan) opens a whole set at once to scroll through, and the
+		// arrows move between sets. Otherwise it's one image at a time.
+		type Run = { name: string; start: number; end: number };
+		let runs: Run[] = [];
+		let shownRun = -1;
+		const byRuns = () => runs.length > 1;
+		const runOf = (n: number) => runs.findIndex((r) => n >= r.start && n < r.end);
 		function showImage(n: number | null) {
 			imgIndex = n === null ? null : Math.max(0, Math.min(images.length - 1, n));
 			const on = imgIndex !== null;
@@ -1952,7 +1998,37 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			stage.hidden = !on;
 			imgCrumb.hidden = !on;
 			gridBtn.hidden = !on;
-			if (imgIndex !== null) {
+			stage.dataset.list = String(on && byRuns());
+			stageList.hidden = !(on && byRuns());
+			if (imgIndex !== null && byRuns()) {
+				const r = runOf(imgIndex);
+				if (r !== shownRun) {
+					shownRun = r;
+					stageList.replaceChildren();
+					for (let k = runs[r].start; k < runs[r].end; k++) {
+						const im = el("img") as HTMLImageElement;
+						im.src = images[k].src;
+						im.alt = images[k].alt;
+						im.decoding = "async";
+						im.loading = k - imgIndex > 3 ? "lazy" : "eager";
+						im.dataset.k = String(k);
+						stageList.append(im);
+					}
+				}
+				imgSelect.value = String(runs[r].start);
+				// Land on the picked image once the ones above it have their size.
+				const want = imgIndex;
+				const above = (Array.from(stageList.querySelectorAll("img")) as HTMLImageElement[]).filter(
+					(im) => Number(im.dataset.k) <= want,
+				);
+				stageList.scrollTop = 0;
+				Promise.all(above.map((im) => im.decode().catch(() => {}))).then(() => {
+					if (imgIndex !== want) return;
+					const target = stageList.querySelector<HTMLElement>(`[data-k="${want}"]`);
+					if (target && want !== runs[runOf(want)].start) stageList.scrollTop = target.offsetTop - 24;
+				});
+				stageList.focus({ preventScroll: true });
+			} else if (imgIndex !== null) {
 				const m = images[imgIndex];
 				stageImg.src = m.src;
 				stageImg.alt = m.alt;
@@ -1963,6 +2039,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				});
 			} else {
 				stageImg.removeAttribute("src");
+				stageList.replaceChildren();
+				shownRun = -1;
 				if (imgOpener && document.contains(imgOpener)) imgOpener.focus({ preventScroll: true });
 			}
 			const it = state.sel ? data.items[state.sel] : undefined;
@@ -2064,18 +2142,36 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			// A video's only image is its thumbnail, which the player already shows.
 			const rest = it.media.filter((m) => m.kind !== "capture");
 			images = embed && rest.length <= 1 ? [] : rest;
-			imgSelect.replaceChildren();
+			runs = [];
 			images.forEach((m, n) => {
-				const opt = document.createElement("option");
-				opt.value = String(n);
-				opt.textContent = `${n + 1} of ${images.length}`;
-				if (m.group) opt.label = `${n + 1} of ${images.length} · ${m.group}`;
-				imgSelect.append(opt);
+				const last = runs[runs.length - 1];
+				if (last && last.name === (m.group || "")) last.end = n + 1;
+				else runs.push({ name: m.group || "", start: n, end: n + 1 });
 			});
+			shownRun = -1;
+			stageList.replaceChildren();
+			imgSelect.replaceChildren();
+			if (byRuns()) {
+				runs.forEach((r) => {
+					const opt = document.createElement("option");
+					opt.value = String(r.start);
+					opt.textContent = r.name || "Other";
+					imgSelect.append(opt);
+				});
+			} else {
+				images.forEach((m, n) => {
+					const opt = document.createElement("option");
+					opt.value = String(n);
+					opt.textContent = `${n + 1} of ${images.length}`;
+					imgSelect.append(opt);
+				});
+			}
 			imgIndex = null;
 			imgOpener = null;
 			record.dataset.img = "false";
 			stage.hidden = true;
+			stage.dataset.list = "false";
+			stageList.hidden = true;
 			imgCrumb.hidden = true;
 			gridBtn.hidden = true;
 			// Several images: a gallery first; pick one to see it on its own.
@@ -2131,6 +2227,22 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		}
 
 		function updateSteps(it: ClientItem) {
+			if (imgIndex !== null && byRuns()) {
+				const r = runOf(imgIndex);
+				const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+				btns.forEach((b) => {
+					const back = b.dataset.pfStep === "-1";
+					const to = runs[back ? r - 1 : r + 1];
+					b.disabled = !to;
+					b.dataset.target = "";
+					const label = to ? `${back ? "Previous" : "Next"}: ${to.name || "Other"} (${back ? "←" : "→"})` : `No ${back ? "previous" : "next"} set`;
+					b.setAttribute("aria-label", label);
+					b.title = label;
+				});
+				const posEl = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+				if (posEl) posEl.textContent = `${runs[r].end - runs[r].start} images`;
+				return;
+			}
 			if (imgIndex !== null) {
 				const i = imgIndex;
 				const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
@@ -2264,6 +2376,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		});
 
 		function step(dir: number) {
+			if (imgIndex !== null && byRuns()) {
+				const to = runs[runOf(imgIndex) + dir];
+				if (to) showImage(to.start);
+				return;
+			}
 			if (imgIndex !== null) {
 				const n = imgIndex + dir;
 				if (n >= 0 && n < images.length) showImage(n);
