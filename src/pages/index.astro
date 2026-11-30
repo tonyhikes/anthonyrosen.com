@@ -94,6 +94,12 @@ import Colophon from "../components/Colophon.astro";
 			}
 		}
 
+		// The first-load CSS in Layout.astro (html[data-initial-view]) forces the
+		// shared view open with !important so it shows before this script runs.
+		// Clear it now, or after a refresh on /#portfolio the home view stays
+		// hidden and the logo only changes the URL.
+		delete document.documentElement.dataset.initialView;
+
 		// Hide all views first
 		views.forEach((view) => {
 			if (view) {
