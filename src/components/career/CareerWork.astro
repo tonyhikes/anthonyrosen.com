@@ -73,26 +73,6 @@ const note = (entry: PortfolioEntry) => {
 					hidden={index !== 0}
 					style={`--story-ink: ${hat.ink}; --story-deep: ${hat.deep}`}
 				>
-					<div class="cw-story-card">
-						<p class="cw-story-h">
-							<span class="cw-ink">{hat.story.headline.lead}</span>{" "}
-							{hat.story.headline.text}
-						</p>
-						<ol class="cw-story-parts">
-							<li>
-								<h4 class="career-label">Why it mattered</h4>
-								<p>{hat.story.problem}</p>
-							</li>
-							<li>
-								<h4 class="career-label">What I actually did</h4>
-								<p>{hat.story.move}</p>
-							</li>
-							<li>
-								<h4 class="career-label cw-ink">What it got us</h4>
-								<p class="cw-proof">{hat.story.proof}</p>
-							</li>
-						</ol>
-					</div>
 					{hat.list && (
 						<div class="cw-list">
 							<h4 class="cw-list-h">
@@ -324,7 +304,7 @@ const note = (entry: PortfolioEntry) => {
 	/* ---- the hat's story: a white card, then more of what I did ---- */
 	.cw-story {
 		--cw-ink: var(--story-ink);
-		padding-top: 24px;
+		padding-top: 8px;
 	}
 
 	:global(.dark) .cw-story {
@@ -335,58 +315,8 @@ const note = (entry: PortfolioEntry) => {
 		color: var(--cw-ink);
 	}
 
-	.cw-story-card {
-		padding: clamp(24px, 3.4vw, 40px) clamp(22px, 4vw, 48px);
-		border-radius: 28px;
-		background: var(--card);
-		border: 1px solid var(--rule);
-	}
-
-	.cw-story-h {
-		margin: 0;
-		max-width: 1000px;
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: clamp(26px, 3vw, 40px);
-		line-height: 1.2;
-	}
-
-	.cw-story-parts {
-		margin: 28px 0 0;
-		padding: 0;
-		list-style: none;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-		gap: 20px 28px;
-	}
-
-	.cw-story-parts li {
-		padding-top: 14px;
-		border-top: 3px solid var(--rule);
-	}
-
-	.cw-story-parts li:last-child {
-		border-top-color: var(--cw-ink);
-	}
-
-	.cw-story-parts .career-label {
-		color: var(--soft);
-	}
-
-	.cw-story-parts .cw-ink {
-		color: var(--cw-ink);
-	}
-
-	.cw-story-parts p {
-		margin: 8px 0 0;
-	}
-
-	.cw-proof {
-		font-weight: 600;
-	}
-
 	.cw-list {
-		margin-top: 48px;
+		margin-top: 40px;
 	}
 
 	.cw-list-h {

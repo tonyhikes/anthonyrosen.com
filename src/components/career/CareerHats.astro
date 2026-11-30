@@ -193,10 +193,34 @@ const icons: Record<string, string> = {
 							<p class="ch-word" aria-hidden="true">
 								{hat.word}
 							</p>
-							<h3 class="ch-headline">
-								{hat.word} {hat.rest}
-							</h3>
-							<p class="ch-sub">{hat.sub}</p>
+							{hat.story ? (
+								<>
+									<h3 class="ch-headline">
+										{`${hat.story.headline.lead} ${hat.story.headline.text}`}
+									</h3>
+									<ol class="ch-parts">
+										<li>
+											<h4 class="career-label">Why it mattered</h4>
+											<p>{hat.story.problem}</p>
+										</li>
+										<li>
+											<h4 class="career-label">What I actually did</h4>
+											<p>{hat.story.move}</p>
+										</li>
+										<li>
+											<h4 class="career-label">What it got us</h4>
+											<p class="ch-proof">{hat.story.proof}</p>
+										</li>
+									</ol>
+								</>
+							) : (
+								<>
+									<h3 class="ch-headline">
+										{hat.word} {hat.rest}
+									</h3>
+									<p class="ch-sub">{hat.sub}</p>
+								</>
+							)}
 						</div>
 					))
 				}
@@ -501,6 +525,47 @@ const icons: Record<string, string> = {
 	}
 
 	/* ---- small screens ---- */
+	/* the hat's story, under its headline */
+	.ch-parts {
+		margin: 20px 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+		gap: 16px 24px;
+		font-size: 15px;
+		line-height: 1.5;
+	}
+
+	.ch-parts li {
+		padding-top: 12px;
+		border-top: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+	}
+
+	.ch-parts li:last-child {
+		border-top-color: var(--hat-word);
+	}
+
+	.ch-parts .career-label {
+		font-size: 11px;
+		letter-spacing: 0.1em;
+		color: var(--soft);
+	}
+
+	.ch-parts li:last-child .career-label {
+		color: var(--hat-word);
+	}
+
+	.ch-parts p {
+		margin: 6px 0 0;
+		color: var(--muted);
+	}
+
+	.ch-parts .ch-proof {
+		font-weight: 600;
+		color: var(--ink);
+	}
+
 	/* ---- compact sizing (Tony picked the 70% preview, 2026-11-30) ---- */
 	.ch-photo,
 	.ch-deck {
