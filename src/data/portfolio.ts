@@ -7,7 +7,8 @@
  */
 import data from "./portfolio.json";
 
-export type PortfolioMedia = { src: string; alt: string; group?: string };
+/** `kind: "capture"` marks a full-page picture of the entry's website. */
+export type PortfolioMedia = { src: string; alt: string; group?: string; kind?: "capture" };
 
 export type PortfolioEntry = {
 	id: string;

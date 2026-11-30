@@ -103,11 +103,3 @@ export const legacySections: Record<string, string> = {
 	marketing: "Kepro · Marketing",
 	proposal: "Kepro · Proposal",
 };
-
-/**
- * Sites whose pages may show as a live, scrollable preview inside a piece's
- * focused view. Only list sites that allow being framed (no
- * `X-Frame-Options` or `frame-ancestors` block); others show a blank box.
- * YouTube and Instagram links always embed through their own players.
- */
-export const framableHosts: string[] = ["alzamateurs.com", "newsletter.alzamateurs.com", "bivystick.com"];

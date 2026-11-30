@@ -19,7 +19,6 @@ import {
 	legacySections,
 	typeGroups,
 	typeName,
-	framableHosts,
 	type PortfolioGroupDef,
 } from "../data/portfolio-groups";
 
@@ -33,9 +32,10 @@ const host = (url?: string) => {
 };
 
 // How a piece's link plays inside the focused view: YouTube and Instagram
-// through their embed players, and the sites in `framableHosts` as a live,
-// scrollable preview. Anything else stays a plain link.
-type Embed = { kind: "youtube" | "instagram" | "site"; src: string; title: string };
+// through their embed players. Websites show a still, scrollable capture
+// (a media item with kind "capture", made by the portfolio's
+// tools/capture-sites.mjs) rather than the live page.
+type Embed = { kind: "youtube" | "instagram"; src: string; title: string };
 const embedFor = (url?: string, title = ""): Embed | null => {
 	if (!url) return null;
 	let u: URL;
@@ -53,7 +53,6 @@ const embedFor = (url?: string, title = ""): Embed | null => {
 		const m = u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/);
 		if (m) return { kind: "instagram", src: `https://www.instagram.com/${m[1]}/${m[2]}/embed/`, title };
 	}
-	if (framableHosts.includes(h)) return { kind: "site", src: url, title };
 	return null;
 };
 
@@ -87,9 +86,10 @@ type Item = {
 	url: string;
 	host: string;
 	thumb: string;
+	thumbTop: boolean;
 	thumbAlt: string;
 	assets: string;
-	media: { src: string; alt: string; group?: string }[];
+	media: { src: string; alt: string; group?: string; kind?: string }[];
 	embed: Embed | null;
 	search: string;
 };
@@ -113,6 +113,7 @@ const items: Item[] = portfolio.map((e) => {
 		url: e.url ?? "",
 		host: host(e.url),
 		thumb: e.media?.[0]?.src ?? "",
+		thumbTop: e.media?.[0]?.kind === "capture",
 		thumbAlt: e.media?.[0]?.alt ?? "",
 		assets: assetsText(e),
 		media: e.media ?? [],
@@ -309,7 +310,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 											>
 												<span class="pf-thumb">
 													{i.thumb ? (
-														<img src={i.thumb} alt="" loading="lazy" decoding="async" />
+														<img src={i.thumb} alt="" loading="lazy" decoding="async" class={i.thumbTop ? "pf-thumb-top" : undefined} />
 													) : (
 														<span class="pf-thumb-text">
 															<span class="pf-thumb-type">{i.typeLabel}</span>
@@ -818,6 +819,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+	/* A website capture shows its top, like a browser window */
+	.pf-thumb img.pf-thumb-top {
+		object-position: top;
 	}
 	.pf-thumb-text {
 		position: absolute;
@@ -1496,9 +1501,54 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		height: min(760px, 78vh);
 		background: #fff;
 	}
-	.pf-embed[data-kind="site"] iframe {
-		height: min(720px, 70vh);
+	.pf-capture {
+		margin: 0;
+		border: 1px solid var(--pf-line);
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--pf-panel);
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+	}
+	.pf-capture-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 34px;
+		padding: 0 12px;
+		border-bottom: 1px solid var(--pf-line-soft);
+		background: var(--pf-hover);
+	}
+	.pf-capture-bar span {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--pf-field);
+	}
+	.pf-capture-bar b {
+		flex: 1;
+		margin: 0 40px 0 12px;
+		padding: 3px 10px;
+		border-radius: 6px;
+		background: var(--pf-panel);
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--pf-soft);
+		text-align: center;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.pf-capture-view {
+		height: min(760px, calc(100vh - 210px));
 		background: #fff;
+		overscroll-behavior: contain;
+	}
+	.pf-capture-view img {
+		display: block;
+		width: 100%;
+		height: auto;
+		user-select: none;
+		-webkit-user-drag: none;
 	}
 	.pf-embed figcaption {
 		font-size: 13px;
@@ -1626,8 +1676,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		host: string;
 		type: string;
 		assets: string;
-		media: { src: string; alt: string; group?: string }[];
-		embed: { kind: "youtube" | "instagram" | "site"; src: string; title: string } | null;
+		media: { src: string; alt: string; group?: string; kind?: string }[];
+		embed: { kind: "youtube" | "instagram"; src: string; title: string } | null;
 	};
 	type ClientData = {
 		items: Record<string, ClientItem>;
@@ -1896,23 +1946,40 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				fig.dataset.kind = embed.kind;
 				const frame = el("iframe") as HTMLIFrameElement;
 				frame.src = embed.src;
-				frame.title =
-					embed.kind === "site" ? `Live preview: ${embed.title}` : `${embed.title} (${embed.kind === "youtube" ? "YouTube" : "Instagram"})`;
+				frame.title = `${embed.title} (${embed.kind === "youtube" ? "YouTube" : "Instagram"})`;
 				frame.loading = "lazy";
 				frame.referrerPolicy = "strict-origin-when-cross-origin";
 				frame.allowFullscreen = true;
 				frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write");
-				if (embed.kind === "site") {
-					frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-				}
 				fig.append(frame);
-				if (embed.kind === "site") {
-					fig.append(el("figcaption", `Live preview of ${it.host}. Scroll inside it, or open it in a new tab.`));
-				}
+				media.append(fig);
+			}
+			// A website's capture: a still copy in a browser frame, scrolled
+			// inside the frame. Nothing in it can be clicked.
+			const capture = it.media.find((m) => m.kind === "capture");
+			if (capture) {
+				const fig = el("figure") as HTMLElement;
+				fig.className = "pf-capture";
+				const bar = el("div") as HTMLElement;
+				bar.className = "pf-capture-bar";
+				bar.setAttribute("aria-hidden", "true");
+				bar.append(el("span"), el("span"), el("span"), el("b", it.host || ""));
+				const view = el("div") as HTMLElement;
+				view.className = "pf-capture-view pf-scroll";
+				view.tabIndex = 0;
+				view.setAttribute("role", "img");
+				view.setAttribute("aria-label", capture.alt);
+				const shot = el("img") as HTMLImageElement;
+				shot.src = capture.src;
+				shot.alt = "";
+				shot.decoding = "async";
+				view.append(shot);
+				fig.append(bar, view);
 				media.append(fig);
 			}
 			// A video's only image is its thumbnail, which the player already shows.
-			images = embed && embed.kind !== "site" && it.media.length <= 1 ? [] : it.media;
+			const rest = it.media.filter((m) => m.kind !== "capture");
+			images = embed && rest.length <= 1 ? [] : rest;
 			imgSelect.replaceChildren();
 			images.forEach((m, n) => {
 				const opt = document.createElement("option");
@@ -2044,7 +2111,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			btns.forEach((b) => {
 				const n = b.dataset.target ? data.items[b.dataset.target] : undefined;
 				const m = n && n.media[0];
-				if (m && !(n.embed && n.embed.kind !== "site")) new Image().src = m.src;
+				if (m && !n.embed) new Image().src = m.src;
 			});
 		}
 
