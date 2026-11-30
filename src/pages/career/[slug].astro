@@ -1,0 +1,387 @@
+---
+/**
+ * Career pages: /career/bivy, /career/kepro, /career/aaas. Built from the
+ * design "Bivy hat by hat · D" (intro and hat tabs, by Fable) and the
+ * artboard "Career page · Bivy" (outcomes, case studies, gallery, banner,
+ * next link). Outcomes, case studies and the gallery follow the chosen hat.
+ *
+ * PREVIEW ONLY: the copy is a draft for Tony to approve, so these pages are
+ * hidden from search engines and the sitemap, and nothing on the live site
+ * links to them. To launch: remove `noindex` here, remove the `/career/`
+ * sitemap filter in `astro.config.mjs`, show the Work menu on every page
+ * (`workMenu` in `Layout.astro`), and link the pages from `Experience.astro`.
+ */
+import Layout from "../../layouts/Layout.astro";
+import CareerCrumbs from "../../components/career/CareerCrumbs.astro";
+import CareerHats from "../../components/career/CareerHats.astro";
+import CareerWork from "../../components/career/CareerWork.astro";
+import { careers, type Career } from "../../data/career";
+
+export function getStaticPaths() {
+	return careers.map((career, index) => ({
+		params: { slug: career.slug },
+		props: { career, next: careers[(index + 1) % careers.length] },
+	}));
+}
+
+interface Props {
+	career: Career;
+	next: Career;
+}
+
+const { career, next } = Astro.props;
+---
+
+<Layout title={career.pageTitle} description={career.description} noindex workMenu>
+	<link
+		slot="head"
+		rel="preload"
+		href="/fonts/newsreader/Newsreader-SemiBold-latin.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin
+	/>
+	<main class="career" style={`--accent: ${career.accent}`}>
+		<CareerCrumbs current={career} />
+
+		<section class="ci" aria-labelledby="career-h">
+			<div class="ci-top">
+				<div class="ci-lead">
+					<p class="career-label ci-eyebrow">{career.label}</p>
+					<h1 id="career-h">{career.title}</h1>
+					<p class="ci-intro">{career.intro}</p>
+				</div>
+				<dl class="ci-facts">
+					{
+						career.facts.map((fact) => (
+							<div>
+								<dt class="career-label">{fact.label}</dt>
+								<dd>{fact.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+			<figure class="ci-featured">
+				<img
+					src={career.featured.src}
+					alt={career.featured.alt}
+					style={`object-position: ${career.featured.position ?? "center"}`}
+					decoding="async"
+					fetchpriority="high"
+				/>
+			</figure>
+			<p class="ci-figcap">{career.featured.caption}</p>
+		</section>
+
+		<CareerHats
+			title={career.hatsTitle}
+			line={career.hatsLine}
+			label={`Hats ${career.at}`}
+			hats={career.hats}
+		>
+			<CareerWork career={career} />
+		</CareerHats>
+
+		<section class="cb" aria-labelledby="banner-h">
+			<div class="cb-in">
+				<div>
+					<h2 id="banner-h">{career.banner.title}</h2>
+					<p>{career.banner.line}</p>
+				</div>
+				<a href="/#portfolio">{career.banner.cta}</a>
+			</div>
+		</section>
+
+		<nav class="cn" aria-label="More career">
+			<a href="/#work-overview" class="cn-all">← All career</a>
+			<a href={`/career/${next.slug}`} class="cn-next" style={`--next: ${next.accent}`}>
+				<span class="career-label">Next · {next.name}</span>
+				<span class="cn-title">{next.teaser} →</span>
+			</a>
+		</nav>
+	</main>
+</Layout>
+
+<style is:global>
+	/* Shared by every career-page component. */
+	.career {
+		--paper: #f3f1ec;
+		--ink: #1b1d22;
+		--muted: #3d4047;
+		--soft: #55585f;
+		--rule: #d9d5cc;
+		--card: #fbfaf7;
+		--hover: #ece9e2;
+		--selected: #e6e2da;
+		--chip: #e3e0d8;
+
+		/* clear the site's fixed navbar */
+		padding-top: 64px;
+		background: var(--paper);
+		color: var(--ink);
+		font-size: 17px;
+		line-height: 1.6;
+	}
+
+	.dark .career {
+		--paper: #0b1120;
+		--ink: #f1f5f9;
+		--muted: #cbd5e1;
+		--soft: #94a3b8;
+		--rule: #263043;
+		--card: #1a2438;
+		--hover: #131b2d;
+		--selected: #1b2640;
+		--chip: #243049;
+		--accent: #cfe0d3 !important;
+	}
+
+	/* the color of the hat's word and the result box (the hat colors are set
+	   on this element, so this has to be too) */
+	.career [data-career-hats] {
+		--hat-word: var(--hat-ink);
+	}
+
+	/* on dark paper the hat's color is too dark to read: use its pale wash */
+	.dark .career [data-career-hats] {
+		--hat-word: var(--hat-deep);
+		--hat-tint: color-mix(in srgb, var(--hat-ink) 55%, #0b1120) !important;
+	}
+
+	.dark .career [role="tab"][aria-selected="true"] > span {
+		background: var(--tab-deep);
+		color: #1b1d22;
+	}
+
+	.career-label {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+</style>
+
+<style>
+	.ci {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 32px 32px 72px;
+	}
+
+	.ci-top {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 40px 64px;
+		align-items: flex-end;
+	}
+
+	.ci-lead {
+		flex: 999 1 560px;
+		min-width: 0;
+	}
+
+	.ci-eyebrow {
+		margin-bottom: 18px;
+		color: var(--accent);
+	}
+
+	h1 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: clamp(44px, 5.6vw, 76px);
+		line-height: 1.03;
+	}
+
+	.ci-intro {
+		margin: 24px 0 0;
+		max-width: 640px;
+		font-size: 20px;
+		color: var(--muted);
+	}
+
+	.ci-facts {
+		flex: 1 1 300px;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 18px 24px;
+		font-size: 15px;
+	}
+
+	.ci-facts dt {
+		font-size: 12px;
+		color: var(--soft);
+	}
+
+	.ci-facts dd {
+		margin: 4px 0 0;
+		font-weight: 500;
+	}
+
+	.ci-featured {
+		margin: 48px 0 0;
+		aspect-ratio: 21 / 9;
+		border-radius: 28px;
+		overflow: hidden;
+		background: var(--card);
+		border: 1px solid var(--rule);
+	}
+
+	.ci-featured img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.ci-figcap {
+		margin: 12px 4px 0;
+		font-size: 14px;
+		color: var(--soft);
+	}
+
+	/* ---- portfolio banner ---- */
+	.cb {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 24px 32px 56px;
+	}
+
+	.cb-in {
+		background: var(--card);
+		border: 1px solid var(--rule);
+		border-radius: 28px;
+		padding: clamp(28px, 4vw, 48px);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 24px 48px;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.cb-in > div {
+		flex: 999 1 420px;
+		min-width: 0;
+	}
+
+	.cb h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 28px;
+		line-height: 1.2;
+	}
+
+	.cb p {
+		margin: 10px 0 0;
+		color: var(--muted);
+	}
+
+	.cb a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		padding: 0 24px;
+		border-radius: 999px;
+		background: var(--ink);
+		color: var(--paper);
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 16px;
+	}
+
+	.cb a:hover {
+		opacity: 0.9;
+	}
+
+	/* ---- next career ---- */
+	.cn {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 40px 32px 96px;
+		box-sizing: border-box;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		justify-content: space-between;
+		align-items: center;
+		border-top: 1px solid var(--rule);
+	}
+
+	.cn a {
+		color: var(--ink);
+	}
+
+	.cn-all {
+		font-weight: 600;
+		font-size: 16px;
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.cn-next {
+		text-decoration: none;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 4px;
+		text-align: right;
+	}
+
+	.cn-next .career-label {
+		color: var(--next);
+	}
+
+	.cn-title {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 26px;
+		line-height: 1.2;
+	}
+
+	.cn-next:hover .cn-title {
+		text-decoration: underline;
+		text-underline-offset: 6px;
+	}
+
+	.cb a:focus-visible,
+	.cn a:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	:global(.dark) .cn-next .career-label {
+		color: var(--soft);
+	}
+
+	@media (max-width: 640px) {
+		.ci {
+			padding: 24px 20px 56px;
+		}
+
+		.ci-intro {
+			font-size: 18px;
+		}
+
+		.ci-featured {
+			aspect-ratio: 4 / 3;
+			border-radius: 20px;
+		}
+
+		.cb {
+			padding: 16px 20px 48px;
+		}
+
+		.cn {
+			padding: 32px 20px 72px;
+		}
+
+		.cn-next {
+			align-items: flex-start;
+			text-align: left;
+		}
+	}
+</style>

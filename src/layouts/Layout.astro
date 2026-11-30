@@ -16,6 +16,8 @@ interface Props {
 	description?: string;
 	noindex?: boolean;
 	hideNav?: boolean;
+	/** show the navbar's Work menu (career pages and projects) */
+	workMenu?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
 	description = "Anthony Rosen - Marketing & Creative Project Manager. Specialized in product marketing, satellite communications, and creative team leadership.",
 	noindex = false,
 	hideNav = false,
+	workMenu = false,
 } = Astro.props;
 ---
 
@@ -33,6 +36,7 @@ const {
 		<meta name="viewport" content="width=device-width" />
 		<title>{title}</title>
 		<SEO title={title} description={description} noindex={noindex} />
+		<slot name="head" />
 		<link
 			rel="icon"
 			type="image/png"
@@ -259,7 +263,7 @@ const {
 	<body
 		class="bg-slate-900 text-gray-900 transition-colors duration-300 selection:bg-blue-500 selection:text-white dark:text-white"
 	>
-		{!hideNav && <Navbar />}
+		{!hideNav && <Navbar workMenu={workMenu} />}
 		<slot />
 		<Footer />
 		<ContactDialog />

@@ -1,0 +1,196 @@
+---
+/**
+ * Home / Career / <this job ▾>. The last crumb is a quiet text button that
+ * opens a menu of the other career pages (no pill), from the design canvas.
+ */
+import { careers, type Career } from "../../data/career";
+
+interface Props {
+	current: Career;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="cc" aria-label="Breadcrumb">
+	<ol>
+		<li><a href="/">Home</a></li>
+		<li aria-hidden="true" class="cc-sep">/</li>
+		<li><a href="/#work-overview">Career</a></li>
+		<li aria-hidden="true" class="cc-sep">/</li>
+		<li class="cc-here" data-crumb-menu>
+			<button
+				type="button"
+				class="cc-drop"
+				aria-expanded="false"
+				aria-controls="career-menu"
+				aria-label={`${current.name}, switch career page`}
+			>
+				{current.name}
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+			</button>
+			<div id="career-menu" class="cc-menu" hidden>
+				<ul>
+					{
+						careers.map((career) => (
+							<li>
+								<a
+									href={`/career/${career.slug}`}
+									aria-current={career.slug === current.slug ? "page" : undefined}
+								>
+									<span class="cc-name">{career.name}</span>
+									<span class="cc-meta">{career.meta}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</li>
+	</ol>
+</nav>
+
+<script>
+	import { wireMenu } from "../../scripts/career/menu";
+	document.querySelectorAll("[data-crumb-menu]").forEach((el) => wireMenu(el as HTMLElement));
+</script>
+
+<style>
+	.cc {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 24px 32px 0;
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		align-items: center;
+		font-size: 15px;
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--soft);
+		text-decoration: none;
+	}
+
+	ol > li > a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 5px;
+	}
+
+	.cc-sep {
+		color: var(--soft);
+		opacity: 0.7;
+	}
+
+	.cc-here {
+		position: relative;
+	}
+
+	.cc-drop {
+		font: inherit;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 5px;
+		transition: text-decoration-color 0.2s ease;
+	}
+
+	.cc-drop:hover {
+		text-decoration-color: var(--soft);
+	}
+
+	.cc-drop svg {
+		transition: transform 0.2s ease;
+	}
+
+	.cc-drop[aria-expanded="true"] svg {
+		transform: rotate(180deg);
+	}
+
+	.cc-menu {
+		position: absolute;
+		z-index: 40;
+		top: 44px;
+		left: -10px;
+		width: 300px;
+		max-width: calc(100vw - 32px);
+		padding: 6px;
+		border-radius: 14px;
+		background: var(--card);
+		border: 1px solid var(--rule);
+		box-shadow: 0 12px 32px rgba(27, 29, 34, 0.12);
+	}
+
+	.cc-menu ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cc-menu a {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		padding: 6px 10px;
+		border-radius: 10px;
+		color: var(--ink);
+	}
+
+	.cc-menu a:hover {
+		background: var(--hover);
+	}
+
+	.cc-menu a[aria-current="page"] {
+		background: var(--selected);
+	}
+
+	.cc-name {
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	.cc-meta {
+		font-size: 13px;
+		color: var(--soft);
+	}
+
+	.cc-drop:focus-visible,
+	a:focus-visible {
+		outline: 3px solid var(--ink);
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 640px) {
+		.cc {
+			padding: 16px 20px 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cc-drop,
+		.cc-drop svg {
+			transition: none;
+		}
+	}
+</style>
