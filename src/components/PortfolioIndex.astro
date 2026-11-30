@@ -253,7 +253,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		</aside>
 
-		<!-- Folded contents: a slim shaded rail; hovering it floats the contents open -->
+		<!-- Closed contents: a slim shaded rail holding the panel button -->
 		<span class="pf-rail" aria-hidden="true" data-pf-edge></span>
 
 		<!-- Main column -->
@@ -514,7 +514,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	.pf-app[data-toc="closed"] .pf-toc {
 		display: none;
 	}
-	/* Folded: the contents float over the page while hovered, in the same
+	/* Narrow windows: open contents float over the page, in the same
 	   place they dock, so the panel button never moves. */
 	.pf-app[data-toc="float"] .pf-toc {
 		position: fixed;
@@ -1838,16 +1838,10 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				menu.title = menu.getAttribute("aria-label")!;
 			}
 		}
-		let floatTimer = 0;
 		function setFloating(on: boolean) {
-			window.clearTimeout(floatTimer);
 			if (isPinned() || state.floating === on) return;
 			state.floating = on;
 			applyToc();
-		}
-		function floatSoon(on: boolean) {
-			window.clearTimeout(floatTimer);
-			floatTimer = window.setTimeout(() => setFloating(on), on ? 60 : 280);
 		}
 
 		// Once the visitor picks something from floating contents, fold them.
@@ -2477,7 +2471,6 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 				// floating ones dock. Narrow windows: open or close the float.
 				if (narrowMq.matches) setFloating(!state.floating);
 				else {
-					window.clearTimeout(floatTimer);
 					state.pref = isPinned() ? "closed" : "open";
 					state.floating = false;
 					applyToc();
@@ -2549,22 +2542,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		});
 
-		// Hover to float the contents open (mouse and pen only; touch taps).
+		// The contents only open or close with the panel button: no hover preview.
 		const toc = root.querySelector<HTMLElement>("#pf-toc")!;
-		const hoverTargets = [
-			root.querySelector<HTMLElement>("[data-pf-menu]"),
-			root.querySelector<HTMLElement>("[data-pf-edge]"),
-			toc,
-		];
-		hoverTargets.forEach((el) => {
-			if (!el) return;
-			el.addEventListener("pointerenter", (e) => {
-				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(true);
-			});
-			el.addEventListener("pointerleave", (e) => {
-				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(false);
-			});
-		});
 		// Keyboard: tabbing out of floating contents folds them.
 		toc.addEventListener("focusout", (e) => {
 			const next = e.relatedTarget as Node | null;
