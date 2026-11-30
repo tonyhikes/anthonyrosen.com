@@ -263,7 +263,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		</aside>
 
 		<!-- Closed contents: a slim shaded rail holding the panel button -->
-		<span class="pf-rail" aria-hidden="true" data-pf-edge></span>
+		<div class="pf-rail" data-pf-edge><div class="pf-rail-stick"></div></div>
 
 		<!-- Main column -->
 		<main class="pf-main" data-pf-main aria-labelledby="pf-title">
@@ -535,6 +535,15 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 	}
 	.pf-app:not([data-toc="open"]) .pf-rail {
 		display: block;
+	}
+	/* Closed: the button rides in a panel-height box that sticks under the
+	   navbar, so it follows the page like the open panel does and leaves
+	   with it at the footer. */
+	.pf-rail-stick {
+		position: sticky;
+		top: 4rem;
+		height: calc(100vh - 4rem);
+		height: calc(100dvh - 4rem);
 	}
 	/* A quiet, borderless icon (like Notion's), set lower than the logo so
 	   the two don't read as a stacked pair of boxes. */
@@ -1847,6 +1856,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			return state.pref === null ? true : state.pref === "open";
 		}
 		const dock = root.querySelector<HTMLElement>(".pf-dock")!;
+		const rail = root.querySelector<HTMLElement>(".pf-rail")!;
+		const railStick = root.querySelector<HTMLElement>(".pf-rail-stick")!;
 		const tocHead = root.querySelector<HTMLElement>(".pf-toc-head")!;
 		function applyToc() {
 			const pinned = isPinned();
@@ -1854,8 +1865,9 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
 			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
 			if (menu) {
-				// Open: the button rides in the panel's head. Otherwise: the top of the page.
-				const home = pinned ? tocHead : dock;
+				// Open: the button rides in the panel's head. Closed: in the rail's
+				// sticky box. Phones (no rail): its own fixed spot.
+				const home = pinned ? tocHead : getComputedStyle(rail).display !== "none" ? railStick : dock;
 				if (menu.parentElement !== home) {
 					const hadFocus = document.activeElement === menu;
 					home.prepend(menu);
@@ -2604,6 +2616,8 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			}
 		};
 		window.addEventListener("scroll", onScroll, { passive: true });
+		// The rail disappears on phones; put the button back where it belongs.
+		window.matchMedia("(max-width: 719px)").addEventListener("change", applyToc);
 		narrowMq.addEventListener("change", () => {
 			state.pref = savedPref();
 			state.floating = false;
