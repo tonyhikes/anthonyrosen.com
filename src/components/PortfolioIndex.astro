@@ -1,0 +1,2617 @@
+---
+/**
+ * Portfolio · two-way index (app layout).
+ *
+ * Every entry from the shared portfolio, browsable two ways: by company
+ * (each entry's `collection`) or by type. A contents panel on the left folds
+ * away behind a hamburger button, the main column switches between a gallery
+ * and a list, search filters both, and choosing a piece opens it in a focused
+ * popup with breadcrumbs, previous/next buttons and all of its images.
+ * `/#portfolio/<entry id>` opens a piece directly.
+ *
+ * Everything is rendered here; the script only toggles attributes, filters,
+ * and fills the record panel from the JSON embedded below.
+ */
+import { portfolio, type PortfolioEntry } from "../data/portfolio";
+import {
+	companyGroups,
+	legacyRoutes,
+	legacySections,
+	typeGroups,
+	typeName,
+	type PortfolioGroupDef,
+} from "../data/portfolio-groups";
+
+const host = (url?: string) => {
+	if (!url) return "";
+	try {
+		return new URL(url).hostname.replace(/^www\./, "");
+	} catch {
+		return "";
+	}
+};
+
+// How a piece's link plays inside the focused view: YouTube and Instagram
+// through their embed players. Websites show a still, scrollable capture
+// (a media item with kind "capture", made by the portfolio's
+// tools/capture-sites.mjs) rather than the live page.
+type Embed = { kind: "youtube" | "instagram"; src: string; title: string };
+const embedFor = (url?: string, title = ""): Embed | null => {
+	if (!url) return null;
+	let u: URL;
+	try {
+		u = new URL(url);
+	} catch {
+		return null;
+	}
+	const h = u.hostname.replace(/^www\./, "");
+	if (h === "youtube.com" || h === "m.youtube.com" || h === "youtu.be") {
+		const id = h === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+		if (id) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0`, title };
+	}
+	if (h === "instagram.com") {
+		const m = u.pathname.match(/^\/(p|reel|tv)\/([\w-]+)/);
+		if (m) return { kind: "instagram", src: `https://www.instagram.com/${m[1]}/${m[2]}/embed/`, title };
+	}
+	return null;
+};
+
+const assetsText = (e: PortfolioEntry) => {
+	const n = e.media?.length ?? 0;
+	if (e.url) return "Live link";
+	if (n === 0) return "";
+	if (e.type === "presentation") return `${n} slides`;
+	return `${n} ${n === 1 ? "asset" : "assets"}`;
+};
+
+const companyDef = (key: string) =>
+	companyGroups.find((g) => g.key === key) ?? {
+		key,
+		label: key,
+		abbr: key.slice(0, 2).toUpperCase(),
+	};
+
+type Item = {
+	id: string;
+	title: string;
+	type: string;
+	typeLabel: string;
+	collection: string;
+	collectionLabel: string;
+	typeGroupLabel: string;
+	client: string;
+	year: string;
+	hat: string;
+	caption: string;
+	url: string;
+	host: string;
+	thumb: string;
+	thumbTop: boolean;
+	thumbAlt: string;
+	assets: string;
+	media: { src: string; alt: string; group?: string; kind?: string; device?: string }[];
+	embed: Embed | null;
+	search: string;
+};
+
+const items: Item[] = portfolio.map((e) => {
+	const collection = e.collection ?? "Other work";
+	const typeLabel = typeName[e.type] ?? e.type;
+	const caption = e.summary ?? e.role ?? "";
+	return {
+		id: e.id,
+		title: e.title,
+		type: e.type,
+		typeLabel,
+		collection,
+		collectionLabel: companyDef(collection).label,
+		typeGroupLabel: typeGroups.find((g) => g.key === e.type)?.label ?? typeLabel,
+		client: e.client ?? "",
+		year: e.year ? String(e.year) : "",
+		hat: e.hat ?? "",
+		caption,
+		url: e.url ?? "",
+		host: host(e.url),
+		thumb: e.media?.[0]?.src ?? "",
+		thumbTop: e.media?.[0]?.kind === "capture",
+		thumbAlt: e.media?.[0]?.alt ?? "",
+		assets: assetsText(e),
+		media: e.media ?? [],
+		embed: embedFor(e.url, e.title),
+		search: [e.title, typeLabel, collection, e.client, e.hat, caption, ...(e.tags ?? [])]
+			.filter(Boolean)
+			.join(" ")
+			.toLowerCase(),
+	};
+});
+
+type Section = PortfolioGroupDef & { id: string; items: Item[] };
+
+const slug = (s: string) =>
+	s
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+
+function buildSections(
+	mode: "company" | "type",
+	defs: PortfolioGroupDef[],
+	keyOf: (i: Item) => string,
+): Section[] {
+	const known = new Set(defs.map((d) => d.key));
+	const extra = [...new Set(items.map(keyOf))]
+		.filter((k) => !known.has(k))
+		.map((k) => ({ key: k, label: k, abbr: k.slice(0, 2).toUpperCase() }));
+	return [...defs, ...extra]
+		.map((d) => ({
+			...d,
+			id: `${mode}-${slug(d.key)}`,
+			items: items.filter((i) => keyOf(i) === d.key),
+		}))
+		.filter((s) => s.items.length > 0);
+}
+
+const modes = [
+	{
+		mode: "company" as const,
+		otherAxis: "Type",
+		sections: buildSections("company", companyGroups, (i) => i.collection),
+	},
+	{
+		mode: "type" as const,
+		otherAxis: "Company",
+		sections: buildSections("type", typeGroups, (i) => i.type),
+	},
+];
+
+const total = items.length;
+
+// Legacy section short links point at the company-mode section ids.
+const legacySectionIds = Object.fromEntries(
+	Object.entries(legacySections).map(([k, v]) => [k, `company-${slug(v)}`]),
+);
+
+const clientData = {
+	items: Object.fromEntries(items.map((i) => [i.id, i])),
+	legacyRoutes,
+	legacySections: legacySectionIds,
+};
+
+const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>`;
+---
+
+<div id="portfolio-view" class="hidden">
+	<div
+		class="pf-app"
+		data-pf-root
+		data-mode="company"
+		data-view="gallery"
+		data-toc="open"
+		data-sel="false"
+	>
+		<!-- The one contents button. It sits in the same spot whether the
+		     contents are folded into the rail, floating or docked. -->
+		<div class="pf-dock">
+		<button
+			type="button"
+			class="pf-icon-btn pf-panel-btn"
+			aria-expanded="true"
+			aria-controls="pf-toc"
+			aria-label="Hide contents"
+			title="Hide contents"
+			data-pf-menu
+		>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg>
+		</button>
+		</div>
+
+		<!-- Contents: open -->
+		<aside id="pf-toc" class="pf-toc pf-scroll" aria-label="Contents">
+			<div class="pf-toc-head">
+				<p class="pf-toc-title">Browse <span data-pf-shown>{total}</span> pieces</p>
+			</div>
+			<div role="group" aria-label="Organize by" class="pf-tabs">
+				<button type="button" class="pf-tab" aria-pressed="true" data-pf-mode="company">By company</button>
+				<button type="button" class="pf-tab" aria-pressed="false" data-pf-mode="type">By type</button>
+			</div>
+			{
+				modes.map((m) => (
+					<nav aria-label={`Sections by ${m.mode}`} class="pf-toc-nav" data-for-mode={m.mode}>
+						{m.sections.map((s) => (
+							<div class="pf-group" data-pf-group={s.id}>
+								<div class="pf-line" data-current="false">
+									<a class="pf-line-link" href={`#${s.id}`} data-pf-jump={s.id}>
+										<span>{s.label}</span>
+										<span class="pf-count" data-pf-count={s.id}>
+											{s.items.length}
+										</span>
+									</a>
+									<button
+										type="button"
+										class="pf-chev"
+										aria-expanded="false"
+										aria-controls={`toc-${s.id}`}
+										aria-label={`Show ${s.label}`}
+										data-pf-chev={s.id}
+										data-label={s.label}
+										set:html={chevron}
+									/>
+								</div>
+								<ul id={`toc-${s.id}`} class="pf-toc-list" hidden>
+									{s.items.map((i) => (
+										<li data-pf-filter={i.id}>
+											<a class="pf-toc-item" href={`#portfolio/${i.id}`} data-pf-open={i.id}>
+												{i.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</nav>
+				))
+			}
+		</aside>
+
+		<!-- Folded contents: a slim shaded rail; hovering it floats the contents open -->
+		<span class="pf-rail" aria-hidden="true" data-pf-edge></span>
+
+		<!-- Main column -->
+		<main class="pf-main" data-pf-main aria-labelledby="pf-title">
+			<div class="pf-intro">
+				<h1 id="pf-title" class="pf-display pf-h1">Every piece of work, in one place.</h1>
+				<p class="pf-lede">
+					Proposals, reports, decks, video, websites and more from ACR Electronics, Kepro,
+					Science and my own projects.
+				</p>
+			</div>
+
+			<form role="search" class="pf-search" data-pf-search>
+				<div class="pf-search-field">
+					<label for="pf-q">Search</label>
+					<input id="pf-q" class="pf-field" type="search" placeholder="Try “infographic” or “Pfizer”" autocomplete="off" data-pf-q />
+				</div>
+				<div role="group" aria-label="Layout" class="pf-views">
+					<button type="button" class="pf-view" aria-pressed="true" aria-label="Gallery" data-pf-view="gallery">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="14" width="6.5" height="6.5" rx="1.25"></rect></svg>
+					</button>
+					<button type="button" class="pf-view" aria-pressed="false" aria-label="List" data-pf-view="list">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"></path></svg>
+					</button>
+				</div>
+				<p class="pf-result" aria-live="polite" data-pf-result>{total} pieces, grouped by company</p>
+				<button type="button" class="pf-clear" data-pf-clear hidden>Clear</button>
+			</form>
+
+			{
+				modes.map((m) => (
+					<div data-for-mode={m.mode}>
+						{m.sections.map((s) => (
+							<section id={s.id} class="pf-section" data-pf-section={s.id} aria-labelledby={`${s.id}-h`}>
+								<div class="pf-section-head">
+									<h2 id={`${s.id}-h`} class="pf-display pf-h2">
+										{s.title ?? s.label}
+									</h2>
+									{s.line && <p class="pf-section-line">{s.line}</p>}
+								</div>
+								<div class="pf-list-head" aria-hidden="true">
+									<span />
+									<span>Title</span>
+									<span>{m.otherAxis}</span>
+									<span>Assets</span>
+								</div>
+								<ul class="pf-items">
+									{s.items.map((i) => (
+										<li data-pf-filter={i.id} data-search={i.search}>
+											<a
+												class="pf-card"
+												href={`#portfolio/${i.id}`}
+												data-pf-open={i.id}
+												aria-current="false"
+												aria-label={`${i.title}, ${i.typeLabel}, ${i.collectionLabel}`}
+											>
+												<span class="pf-thumb">
+													{i.thumb ? (
+														<img src={i.thumb} alt="" loading="lazy" decoding="async" class={i.thumbTop ? "pf-thumb-top" : undefined} />
+													) : (
+														<span class="pf-thumb-text">
+															<span class="pf-thumb-type">{i.typeLabel}</span>
+															{i.host && <span>{i.host}</span>}
+														</span>
+													)}
+												</span>
+												<span class="pf-card-title">{i.title}</span>
+												<span class="pf-card-meta">
+													{m.mode === "company" ? i.typeLabel : i.collectionLabel}
+													{i.assets && <span class="pf-card-assets"> · {i.assets}</span>}
+												</span>
+												<span class="pf-card-other">{m.mode === "company" ? i.typeLabel : i.collectionLabel}</span>
+												<span class="pf-card-assets-col">{i.assets || "—"}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</section>
+						))}
+					</div>
+				))
+			}
+
+			<div class="pf-empty" data-pf-empty hidden>
+				<p class="pf-empty-title">No work matches that.</p>
+				<p>Try another word, or clear the search.</p>
+			</div>
+
+			<section class="pf-cta" aria-labelledby="pf-cta-h">
+				<div>
+					<h2 id="pf-cta-h" class="pf-display">Want to see something in more depth?</h2>
+					<p>I'm happy to walk through any piece on a call.</p>
+				</div>
+				<button type="button" class="pf-cta-btn" data-contact-dialog-open>Get in touch</button>
+			</section>
+		</main>
+
+		<!-- Focused view of one piece -->
+		<dialog class="pf-modal" aria-labelledby="pf-rec-h" data-pf-record>
+			<div class="pf-modal-panel" tabindex="-1" data-pf-panel>
+				<div class="pf-modal-bar">
+					<nav aria-label="Breadcrumb" class="pf-crumbs">
+						<ol>
+							<li><button type="button" data-pf-crumb="root">Portfolio</button></li>
+							<li class="pf-crumb-pick">
+								<label class="sr-only" for="pf-crumb-select">Section</label>
+								<select id="pf-crumb-select" data-pf-crumb-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
+							<li class="pf-crumb-pick">
+								<label class="sr-only" for="pf-piece-select">Piece</label>
+								<select id="pf-piece-select" data-pf-piece-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
+							<li class="pf-crumb-pick pf-crumb-img" hidden data-pf-img-crumb>
+								<label class="sr-only" for="pf-img-select">Image</label>
+								<select id="pf-img-select" data-pf-img-select></select>
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+							</li>
+						</ol>
+					</nav>
+					<div class="pf-modal-tools">
+						<p class="pf-modal-keys" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> browse · <kbd>F</kbd> full screen</p>
+						<button type="button" class="pf-icon-btn pf-round" hidden aria-label="Back to all images" title="All images (Esc)" data-pf-grid>
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.25"></rect><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.25"></rect><rect x="14" y="14" width="6.5" height="6.5" rx="1.25"></rect></svg>
+						</button>
+						<p class="pf-modal-pos" data-pf-rec="pos"></p>
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round pf-step-bar" data-pf-step="1" aria-label="Next piece" title="Next piece (→)">
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round" aria-pressed="false" aria-label="Full screen" title="Full screen" data-pf-full>
+							<svg class="pf-full-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>
+							<svg class="pf-full-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path></svg>
+						</button>
+						<button type="button" class="pf-icon-btn pf-round" aria-label="Close" data-pf-close>
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+						</button>
+					</div>
+				</div>
+				<div class="pf-modal-body pf-scroll" data-pf-modal-body>
+					<div class="pf-modal-info">
+						<h2 id="pf-rec-h" class="pf-display pf-record-title" data-pf-rec="title"></h2>
+						<p class="pf-record-caption" data-pf-rec="caption"></p>
+						<a class="pf-record-live" data-pf-rec="url" target="_blank" rel="noopener noreferrer" hidden>
+							<span data-pf-rec="urlLabel"></span>
+							<span aria-hidden="true">↗</span>
+							<span class="sr-only">(opens in a new tab)</span>
+						</a>
+						<dl class="pf-record-facts" data-pf-rec="facts"></dl>
+					</div>
+					<div class="pf-record-media" data-pf-rec="media"></div>
+				</div>
+				<figure class="pf-stage" hidden data-pf-stage>
+					<img alt="" data-pf-stage-img />
+					<figcaption data-pf-stage-cap></figcaption>
+					<div class="pf-stage-list pf-scroll" tabindex="-1" hidden data-pf-stage-list></div>
+				</figure>
+			</div>
+			<button type="button" class="pf-side pf-side-prev" data-pf-step="-1" aria-label="Previous piece" title="Previous piece (←)">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+			</button>
+			<button type="button" class="pf-side pf-side-next" data-pf-step="1" aria-label="Next piece" title="Next piece (→)">
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+			</button>
+		</dialog>
+	</div>
+	<script type="application/json" id="pf-data" set:html={JSON.stringify(clientData)} />
+</div>
+
+<style is:global>
+	.pf-app {
+		--pf-bg: #f3f1ec;
+		--pf-panel: #fbfaf7;
+		--pf-ink: #1b1d22;
+		--pf-muted: #4a4d55;
+		--pf-soft: #55585f;
+		--pf-line: #d9d5cc;
+		--pf-line-soft: #e3dfd6;
+		--pf-hover: #ebe8e1;
+		--pf-field: #c9c4b8;
+		--pf-thumb: #e3e0d8;
+		--pf-inverse: #f3f1ec;
+		--pf-inverse-muted: #c9c6bf;
+		display: flex;
+		margin-top: 4rem;
+		/* One scroll: the page's. The contents and panel button stick. */
+		min-height: calc(100vh - 4rem);
+		min-height: calc(100dvh - 4rem);
+		background: var(--pf-bg);
+		color: var(--pf-ink);
+		font-size: 16px;
+		line-height: 1.5;
+	}
+	.dark .pf-app {
+		--pf-bg: #14161a;
+		--pf-panel: #1b1e23;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #33363c;
+		--pf-line-soft: #2a2d33;
+		--pf-hover: #24272d;
+		--pf-field: #4a4d55;
+		--pf-thumb: #2a2d33;
+		--pf-inverse: #14161a;
+		--pf-inverse-muted: #4a4d55;
+	}
+	.pf-app a {
+		color: inherit;
+	}
+	.pf-display {
+		font-family: var(--font-display);
+		font-weight: 600;
+	}
+	.pf-scroll {
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--pf-field) transparent;
+	}
+	.pf-app :is(button, a, input):focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+
+	/* Mode-specific content */
+	.pf-app[data-mode="company"] [data-for-mode="type"],
+	.pf-app[data-mode="type"] [data-for-mode="company"] {
+		display: none !important;
+	}
+
+	/* The app runs edge to edge, so the site navbar does too while it shows:
+	   the logo lines up with the contents panel instead of floating inset. */
+	html:has(#portfolio-view:not(.hidden)) body > nav > div {
+		max-width: none;
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	/* Contents panel */
+	.pf-app {
+		position: relative;
+	}
+	.pf-toc {
+		flex: 0 0 300px;
+		position: sticky;
+		top: 4rem;
+		align-self: flex-start;
+		height: calc(100vh - 4rem);
+		height: calc(100dvh - 4rem);
+		box-sizing: border-box;
+		padding: 16px 16px 24px;
+		border-right: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-app[data-toc="closed"] .pf-toc {
+		display: none;
+	}
+	/* Folded: the contents float over the page while hovered, in the same
+	   place they dock, so the panel button never moves. */
+	.pf-app[data-toc="float"] .pf-toc {
+		position: fixed;
+		z-index: 20;
+		top: 4rem;
+		bottom: 0;
+		left: 0;
+		height: auto;
+		width: min(300px, calc(100vw - 24px));
+		box-shadow: 12px 0 40px rgb(0 0 0 / 0.16);
+	}
+	.pf-rail {
+		display: none;
+		flex: 0 0 64px;
+		border-right: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-app:not([data-toc="open"]) .pf-rail {
+		display: block;
+	}
+	/* A quiet, borderless icon (like Notion's), set lower than the logo so
+	   the two don't read as a stacked pair of boxes. */
+	.pf-dock {
+		position: sticky;
+		z-index: 25;
+		top: 4rem;
+		align-self: flex-start;
+		width: 0;
+		height: 0;
+	}
+	.pf-app .pf-panel-btn {
+		position: absolute;
+		z-index: 25;
+		top: 20px;
+		left: 10px;
+		border: 0;
+		background: transparent;
+		color: var(--pf-soft);
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+	.pf-app .pf-panel-btn:hover {
+		color: var(--pf-ink);
+		background: var(--pf-hover);
+	}
+	.pf-toc-head {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		margin-top: 4px;
+		padding-left: 50px;
+	}
+	.pf-toc-title {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.pf-icon-btn {
+		flex: 0 0 auto;
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		border: 1.5px solid var(--pf-field);
+		background: transparent;
+		color: var(--pf-ink);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+	.pf-round {
+		border-radius: 999px;
+	}
+	.pf-tabs {
+		margin-top: 12px;
+		display: flex;
+		border-bottom: 1px solid var(--pf-line);
+	}
+	.pf-tab {
+		flex: 1 1 0;
+		min-height: 44px;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: none;
+		cursor: pointer;
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--pf-soft);
+	}
+	.pf-tab[aria-pressed="true"] {
+		color: var(--pf-ink);
+		border-bottom-color: var(--pf-ink);
+	}
+	.pf-toc-nav {
+		margin-top: 14px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.pf-line {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		border-radius: 10px;
+	}
+	.pf-line[data-current="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-inverse);
+	}
+	.pf-line:not([data-current="true"]):hover {
+		background: var(--pf-hover);
+	}
+	.pf-line-link {
+		flex: 1 1 auto;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		min-height: 44px;
+		padding: 0 4px 0 12px;
+		font-size: 15px;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.pf-count {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--pf-soft);
+	}
+	.pf-line[data-current="true"] .pf-count {
+		color: var(--pf-inverse-muted);
+	}
+	.dark .pf-line[data-current="true"] .pf-count {
+		color: #55585f;
+	}
+	.pf-chev {
+		width: 36px;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 0;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+	}
+	.pf-chev svg {
+		transition: transform 160ms ease;
+	}
+	.pf-chev[aria-expanded="false"] svg {
+		transform: rotate(-90deg);
+	}
+	.pf-toc-list {
+		margin: 4px 0 8px;
+		padding: 0;
+		list-style: none;
+	}
+	.pf-toc-item {
+		display: block;
+		padding: 5px 12px 5px 24px;
+		font-size: 14px;
+		color: var(--pf-muted) !important;
+		text-decoration: none;
+		border-radius: 8px;
+	}
+	.pf-toc-item:hover {
+		color: var(--pf-ink) !important;
+		background: var(--pf-hover);
+	}
+	.pf-toc-item[aria-current="true"] {
+		color: var(--pf-ink) !important;
+		font-weight: 600;
+	}
+
+	/* Main column */
+	.pf-main {
+		flex: 1 1 auto;
+		min-width: 0;
+		box-sizing: border-box;
+		padding: 28px clamp(24px, 4vw, 64px) 96px;
+		overflow: visible;
+	}
+	.pf-intro {
+		max-width: 780px;
+	}
+	.pf-h1 {
+		margin: 0;
+		font-size: clamp(32px, 3.4vw, 44px);
+		line-height: 1.08;
+	}
+	.pf-lede {
+		margin: 10px 0 0;
+		font-size: 17px;
+		color: var(--pf-muted);
+	}
+	.pf-search {
+		margin-top: 20px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 16px;
+		align-items: flex-end;
+	}
+	.pf-search-field {
+		flex: 1 1 280px;
+		max-width: 520px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.pf-search-field label {
+		font-size: 13px;
+		font-weight: 600;
+	}
+	.pf-field {
+		width: 100%;
+		font: inherit;
+		font-size: 15px;
+		min-height: 44px;
+		box-sizing: border-box;
+		border: 1.5px solid var(--pf-field);
+		border-radius: 10px;
+		background: var(--pf-panel);
+		color: var(--pf-ink);
+		padding: 0 14px;
+	}
+	.pf-views {
+		display: flex;
+		border: 1.5px solid var(--pf-field);
+		border-radius: 10px;
+		overflow: hidden;
+		background: var(--pf-panel);
+	}
+	.pf-view {
+		width: 44px;
+		height: 44px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		color: var(--pf-soft);
+	}
+	.pf-view[aria-pressed="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-inverse);
+	}
+	.pf-result {
+		margin: 0 0 10px;
+		font-size: 15px;
+		color: var(--pf-muted);
+	}
+	.pf-clear {
+		margin-bottom: 6px;
+		border: 0;
+		background: transparent;
+		padding: 0;
+		min-height: 32px;
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--pf-ink);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+	.pf-section {
+		padding-top: 40px;
+		scroll-margin-top: 4rem;
+	}
+	.pf-section-head {
+		padding-bottom: 12px;
+		border-bottom: 1px solid var(--pf-line);
+	}
+	.pf-h2 {
+		margin: 0;
+		font-size: 28px;
+		line-height: 1.15;
+	}
+	.pf-section-line {
+		margin: 2px 0 0;
+		color: var(--pf-muted);
+	}
+
+	/* Gallery */
+	.pf-items {
+		margin: 18px 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+		gap: 24px 18px;
+	}
+	.pf-card {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		text-decoration: none;
+		scroll-margin-top: calc(4rem + 16px);
+	}
+	.pf-card:focus-visible {
+		outline-offset: 4px !important;
+		border-radius: 12px;
+	}
+	.pf-thumb {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		margin-bottom: 8px;
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--pf-thumb);
+		border: 1px solid var(--pf-line-soft);
+		box-sizing: border-box;
+	}
+	.pf-thumb img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* A website capture shows its top, like a browser window */
+	.pf-thumb img.pf-thumb-top {
+		object-position: top;
+	}
+	.pf-thumb-text {
+		position: absolute;
+		inset: 0;
+		padding: 14px;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 2px;
+		font-size: 13px;
+		color: var(--pf-muted);
+	}
+	.pf-thumb-type {
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 22px;
+		line-height: 1.1;
+		color: var(--pf-ink);
+	}
+	.pf-card[aria-current="true"] .pf-thumb {
+		outline: 3px solid var(--pf-ink);
+		outline-offset: 3px;
+	}
+	.pf-card-title {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.pf-card-meta {
+		font-size: 14px;
+		color: var(--pf-soft);
+	}
+	.pf-card-other,
+	.pf-card-assets-col,
+	.pf-list-head {
+		display: none;
+	}
+
+	/* List */
+	.pf-app[data-view="list"] .pf-items {
+		display: block;
+		margin-top: 0;
+		border: 1px solid var(--pf-line);
+		border-top: 0;
+		border-radius: 0 0 12px 12px;
+		background: var(--pf-panel);
+		overflow: hidden;
+	}
+	.pf-app[data-view="list"] .pf-list-head,
+	.pf-app[data-view="list"] .pf-card {
+		display: grid;
+		grid-template-columns: 64px minmax(0, 2fr) minmax(0, 1fr) 90px;
+		gap: 16px;
+		align-items: center;
+		padding: 8px 14px;
+	}
+	.pf-app[data-view="list"] .pf-list-head {
+		margin-top: 14px;
+		padding: 10px 14px;
+		border: 1px solid var(--pf-line);
+		border-bottom: 0;
+		border-radius: 12px 12px 0 0;
+		background: var(--pf-panel);
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--pf-soft);
+	}
+	.pf-app[data-view="list"] .pf-card {
+		border-top: 1px solid var(--pf-line-soft);
+		font-size: 15px;
+	}
+	.pf-app[data-view="list"] .pf-card:hover,
+	.pf-app[data-view="list"] .pf-card[aria-current="true"] {
+		background: var(--pf-hover);
+	}
+	.pf-app[data-view="list"] .pf-thumb {
+		width: 64px;
+		height: 48px;
+		aspect-ratio: auto;
+		margin: 0;
+		border-radius: 6px;
+		outline: none !important;
+	}
+	.pf-app[data-view="list"] .pf-thumb-text {
+		padding: 4px;
+		justify-content: center;
+		align-items: center;
+	}
+	.pf-app[data-view="list"] .pf-thumb-text > :not(.pf-thumb-type) {
+		display: none;
+	}
+	.pf-app[data-view="list"] .pf-thumb-type {
+		font-family: inherit;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--pf-muted);
+	}
+	.pf-app[data-view="list"] .pf-card-title {
+		font-size: 15px;
+	}
+	.pf-app[data-view="list"] .pf-card-meta {
+		display: none;
+	}
+	.pf-app[data-view="list"] .pf-card-other,
+	.pf-app[data-view="list"] .pf-card-assets-col {
+		display: block;
+		color: var(--pf-muted);
+	}
+
+	.pf-empty {
+		margin-top: 40px;
+		padding: 40px;
+		border: 1px dashed var(--pf-field);
+		border-radius: 16px;
+		text-align: center;
+		color: var(--pf-muted);
+	}
+	.pf-empty p {
+		margin: 6px 0 0;
+	}
+	.pf-empty .pf-empty-title {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--pf-ink);
+	}
+	.pf-cta {
+		margin-top: 64px;
+		padding: 26px 30px;
+		border-radius: 16px;
+		background: #1b1d22;
+		color: #f3f1ec;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 32px;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.dark .pf-cta {
+		background: #24272d;
+	}
+	.pf-cta h2 {
+		margin: 0;
+		font-size: 24px;
+	}
+	.pf-cta p {
+		margin: 6px 0 0;
+		color: #c9c6bf;
+	}
+	.pf-cta-btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		padding: 0 22px;
+		border: 0;
+		border-radius: 999px;
+		background: #f3f1ec;
+		color: #1b1d22;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.pf-cta-btn:focus-visible {
+		outline-color: #f3f1ec !important;
+	}
+
+	/* Focused view (modal) */
+	.pf-modal {
+		--pf-bg: #f3f1ec;
+		--pf-panel: #fbfaf7;
+		--pf-ink: #1b1d22;
+		--pf-muted: #4a4d55;
+		--pf-soft: #55585f;
+		--pf-line: #d9d5cc;
+		--pf-line-soft: #e3dfd6;
+		--pf-hover: #ebe8e1;
+		--pf-field: #c9c4b8;
+		--pf-thumb: #e3e0d8;
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		margin: 0;
+		padding: 24px 88px;
+		box-sizing: border-box;
+		border: 0;
+		background: transparent;
+		color: var(--pf-ink);
+		font-size: 16px;
+		line-height: 1.5;
+	}
+	.dark .pf-modal {
+		--pf-bg: #14161a;
+		--pf-panel: #1b1e23;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #33363c;
+		--pf-line-soft: #2a2d33;
+		--pf-hover: #24272d;
+		--pf-field: #4a4d55;
+		--pf-thumb: #2a2d33;
+	}
+	.pf-modal[open] {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.pf-modal::backdrop {
+		background: rgb(15 16 19 / 0.72);
+	}
+	.pf-modal :is(button, a):focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+	.pf-modal-panel {
+		width: 100%;
+		max-width: 1180px;
+		height: 100%;
+		max-height: 920px;
+		display: flex;
+		flex-direction: column;
+		border-radius: 16px;
+		overflow: hidden;
+		background: var(--pf-bg);
+		box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
+	}
+	.pf-modal-bar {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 20px;
+		padding: 10px 12px 10px 20px;
+		border-bottom: 1px solid var(--pf-line);
+		background: var(--pf-panel);
+	}
+	.pf-crumbs {
+		min-width: 0;
+	}
+	.pf-crumbs ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 2px 0;
+		font-size: 14px;
+	}
+	.pf-crumbs li {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.pf-crumbs li + li::before {
+		content: "/";
+		margin: 0 8px;
+		color: var(--pf-field);
+	}
+	.pf-crumbs button {
+		min-height: 36px;
+		padding: 0 2px;
+		border: 0;
+		background: none;
+		font: inherit;
+		color: var(--pf-muted);
+		text-decoration: underline;
+		text-decoration-color: var(--pf-field);
+		text-underline-offset: 4px;
+		cursor: pointer;
+	}
+	.pf-crumbs button:hover {
+		color: var(--pf-ink);
+		text-decoration-color: currentColor;
+	}
+	.pf-crumb-pick {
+		position: relative;
+	}
+	.pf-crumb-pick select {
+		appearance: none;
+		min-height: 36px;
+		max-width: 26ch;
+		padding: 0 22px 0 8px;
+		border: 1px solid var(--pf-line);
+		border-radius: 8px;
+		background: var(--pf-panel);
+		font: inherit;
+		color: var(--pf-ink);
+		text-overflow: ellipsis;
+		cursor: pointer;
+	}
+	.pf-crumb-pick select:hover {
+		border-color: var(--pf-field);
+	}
+	.pf-crumb-pick select:focus-visible {
+		outline: 2px solid var(--pf-ink);
+		outline-offset: 2px;
+	}
+	.pf-crumb-pick svg {
+		position: absolute;
+		right: 6px;
+		pointer-events: none;
+		color: var(--pf-soft);
+	}
+	.pf-modal-keys {
+		margin: 0 4px 0 0;
+		font-size: 13px;
+		color: var(--pf-soft);
+		white-space: nowrap;
+	}
+	.pf-modal-keys kbd {
+		display: inline-block;
+		min-width: 20px;
+		padding: 0 4px;
+		border: 1px solid var(--pf-line);
+		border-bottom-width: 2px;
+		border-radius: 5px;
+		font: inherit;
+		font-size: 12px;
+		line-height: 18px;
+		text-align: center;
+	}
+	@media (hover: none), (max-width: 1099px) {
+		.pf-modal-keys {
+			display: none;
+		}
+	}
+	.pf-crumb-pick[hidden] {
+		display: none;
+	}
+	/* One image in focus: the image menu says where you are */
+	.pf-modal[data-img="true"] :is(.pf-modal-keys, .pf-modal-pos) {
+		display: none;
+	}
+	.pf-crumbs ol {
+		flex-wrap: nowrap;
+	}
+	.pf-crumbs li {
+		flex: 0 1 auto;
+	}
+	#pf-piece-select {
+		font-weight: 600;
+		max-width: 30ch;
+	}
+	.pf-crumbs [aria-current] {
+		font-weight: 600;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 32ch;
+	}
+	.pf-modal-tools {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.pf-modal-pos {
+		margin: 0 6px 0 0;
+		font-size: 14px;
+		color: var(--pf-soft);
+		font-variant-numeric: tabular-nums;
+	}
+	.pf-step-bar {
+		display: none;
+	}
+	.pf-icon-btn:disabled,
+	.pf-side:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+	.pf-modal-body {
+		flex: 1 1 auto;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+		align-items: start;
+	}
+	.pf-modal-info {
+		position: sticky;
+		top: 0;
+		padding: 28px 28px 32px;
+	}
+	.pf-modal-body .pf-record-media {
+		margin: 0;
+		padding: 28px 28px 40px 0;
+	}
+	.pf-side {
+		position: fixed;
+		top: 50%;
+		width: 56px;
+		height: 56px;
+		margin-top: -28px;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(251 250 247 / 0.94);
+		color: #1b1d22;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+	}
+	.pf-side:not(:disabled):hover {
+		background: #fff;
+	}
+	.pf-side-prev {
+		left: max(16px, calc(50% - 590px - 72px));
+	}
+	.pf-side-next {
+		right: max(16px, calc(50% - 590px - 72px));
+	}
+	.pf-modal[data-full="true"] .pf-side-prev {
+		left: 16px;
+	}
+	.pf-modal[data-full="true"] .pf-side-next {
+		right: 16px;
+	}
+	.pf-side:focus-visible {
+		outline: 3px solid #fbfaf7 !important;
+		outline-offset: 3px;
+	}
+	.pf-record-title {
+		margin: 0;
+		font-size: 26px;
+		line-height: 1.2;
+		outline: none;
+	}
+	.pf-record-caption {
+		margin: 8px 0 0;
+		color: var(--pf-muted);
+	}
+	.pf-record-caption:empty {
+		display: none;
+	}
+	.pf-record-live {
+		margin-top: 16px;
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 44px;
+		align-items: center;
+		padding: 0 12px;
+		border-radius: 10px;
+		border: 1px solid var(--pf-line);
+		text-decoration: none;
+		font-size: 15px;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+	.pf-record-live[hidden] {
+		display: none;
+	}
+	.pf-record-live:hover {
+		background: var(--pf-hover);
+	}
+	.pf-record-facts {
+		margin: 20px 0 0;
+		display: grid;
+		grid-template-columns: 96px 1fr;
+		gap: 10px 12px;
+		font-size: 15px;
+		border-top: 1px solid var(--pf-line-soft);
+		padding-top: 16px;
+	}
+	.pf-record-facts dt {
+		color: var(--pf-soft);
+	}
+	.pf-record-facts dd {
+		margin: 0;
+	}
+	.pf-record-media {
+		margin-top: 24px;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.pf-record-media h3 {
+		margin: 12px 0 0;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--pf-soft);
+	}
+	.pf-record-media a {
+		display: block;
+		border-radius: 10px;
+		overflow: hidden;
+		border: 1px solid var(--pf-line-soft);
+		background: var(--pf-thumb);
+	}
+	.pf-record-media img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Pieces with several images open as a gallery first */
+	.pf-record-media.pf-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+		gap: 14px;
+		align-items: start;
+	}
+	.pf-record-media.pf-grid h3 {
+		grid-column: 1 / -1;
+	}
+	.pf-grid-btn {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 1px solid var(--pf-line-soft);
+		border-radius: 10px;
+		overflow: hidden;
+		background: var(--pf-thumb);
+		cursor: zoom-in;
+		aspect-ratio: 4 / 3;
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
+	}
+	.pf-grid-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 20px rgb(0 0 0 / 0.12);
+	}
+	.pf-record-media.pf-grid .pf-grid-btn img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	/* One image in focus: it fills the view */
+	.pf-modal[data-img="true"] .pf-modal-body {
+		display: none;
+	}
+	.pf-stage {
+		flex: 1 1 auto;
+		min-height: 0;
+		margin: 0;
+		padding: 20px 24px 16px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+	}
+	.pf-stage[hidden] {
+		display: none;
+	}
+	.pf-stage img {
+		min-height: 0;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 6px;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+	}
+	.pf-stage figcaption {
+		font-size: 14px;
+		color: var(--pf-soft);
+	}
+	.pf-stage figcaption:empty {
+		display: none;
+	}
+	/* A labelled set (like one client's reports): scroll the whole set */
+	.pf-stage[data-list="true"] {
+		padding: 0;
+	}
+	.pf-stage[data-list="true"] > img,
+	.pf-stage[data-list="true"] > figcaption {
+		display: none;
+	}
+	.pf-stage-list {
+		position: relative;
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 24px 24px 48px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 24px;
+		outline: none;
+		overscroll-behavior: contain;
+	}
+	.pf-stage-list[hidden] {
+		display: none;
+	}
+	.pf-stage-list img {
+		flex: 0 0 auto;
+		display: block;
+		max-width: 100%;
+		max-height: calc(100vh - 200px);
+		max-height: calc(100dvh - 200px);
+		width: auto;
+		height: auto;
+		border-radius: 6px;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+	}
+	.pf-modal-panel:focus {
+		outline: none;
+	}
+	/* Focus rings show briefly, then fade, so stepping with the keys
+	   doesn't leave a box sitting on a button */
+	@keyframes pf-ring-fade {
+		to {
+			outline-color: transparent;
+		}
+	}
+	.pf-modal :is(button, a, select):focus-visible,
+	.pf-app :is(button, a, input):focus-visible {
+		animation: pf-ring-fade 0.4s ease-out 0.8s forwards;
+	}
+
+	/* Full screen: the focused view fills the window */
+	.pf-full-off {
+		display: none;
+	}
+	.pf-modal[data-full="true"] .pf-full-on {
+		display: none;
+	}
+	.pf-modal[data-full="true"] .pf-full-off {
+		display: block;
+	}
+	.pf-modal[data-full="true"] {
+		padding: 0;
+	}
+	.pf-modal[data-full="true"] .pf-modal-panel {
+		max-width: none;
+		max-height: none;
+		border-radius: 0;
+	}
+	.pf-modal[data-full="true"] .pf-side {
+		background: rgb(251 250 247 / 0.8);
+	}
+	/* Lights down, like a photo viewer */
+	.pf-modal[data-full="true"] {
+		--pf-bg: #0e0f12;
+		--pf-panel: #16181c;
+		--pf-ink: #f3f1ec;
+		--pf-muted: #b4b6bb;
+		--pf-soft: #a7a9ae;
+		--pf-line: #2c2f35;
+		--pf-line-soft: #23262b;
+		--pf-hover: #22252a;
+		--pf-field: #4a4d55;
+		--pf-thumb: #1c1e22;
+	}
+	.pf-modal[data-full="true"]::backdrop {
+		background: #0e0f12;
+	}
+	/* Each image fits the screen, so one is in view at a time */
+	.pf-modal[data-full="true"] .pf-record-media a {
+		align-self: center;
+		max-width: 100%;
+		border: 0;
+		background: transparent;
+	}
+	.pf-modal[data-full="true"] .pf-record-media img {
+		width: auto;
+		max-width: 100%;
+		max-height: calc(100vh - 96px);
+		max-height: calc(100dvh - 96px);
+		margin: 0 auto;
+	}
+	.pf-modal[data-full="true"] .pf-modal-info {
+		padding-left: 88px;
+	}
+	.pf-modal[data-full="true"] .pf-modal-body .pf-record-media {
+		padding-right: 96px;
+		gap: 24px;
+	}
+	@media (max-width: 899px) {
+		.pf-modal[data-full="true"] .pf-modal-body .pf-record-media {
+			padding-right: 16px;
+		}
+		.pf-modal[data-full="true"] .pf-modal-info {
+			padding-left: 16px;
+		}
+	}
+
+	/* Embeds: video players and live previews of other sites */
+	.pf-embed {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.pf-embed iframe {
+		display: block;
+		width: 100%;
+		border: 1px solid var(--pf-line-soft);
+		border-radius: 10px;
+		background: var(--pf-thumb);
+	}
+	.pf-embed[data-kind="youtube"] iframe {
+		aspect-ratio: 16 / 9;
+		border: 0;
+		background: #000;
+	}
+	.pf-embed[data-kind="instagram"] {
+		align-self: center;
+		width: min(100%, 420px);
+	}
+	.pf-embed[data-kind="instagram"] iframe {
+		height: min(760px, 78vh);
+		background: #fff;
+	}
+	.pf-capture {
+		margin: 0;
+		border: 1px solid var(--pf-line);
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--pf-panel);
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.1);
+	}
+	.pf-capture-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		height: 34px;
+		padding: 0 12px;
+		border-bottom: 1px solid var(--pf-line-soft);
+		background: var(--pf-hover);
+	}
+	.pf-capture-dots {
+		display: flex;
+		gap: 6px;
+	}
+	.pf-capture-dots i {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--pf-field);
+	}
+	.pf-capture-sizes {
+		display: flex;
+		padding: 2px;
+		border-radius: 8px;
+		background: var(--pf-panel);
+	}
+	.pf-capture-sizes button {
+		min-height: 26px;
+		padding: 0 10px;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--pf-soft);
+		cursor: pointer;
+	}
+	.pf-capture-sizes button[aria-pressed="true"] {
+		background: var(--pf-ink);
+		color: var(--pf-bg);
+	}
+	/* Tablet and phone pictures sit in a narrower, device-shaped window */
+	.pf-capture[data-device="tablet"] .pf-capture-view,
+	.pf-capture[data-device="mobile"] .pf-capture-view {
+		margin: 16px auto;
+		border: 10px solid #1b1d22;
+		border-radius: 24px;
+	}
+	.pf-capture[data-device="tablet"] .pf-capture-view {
+		width: min(100% - 32px, 480px);
+	}
+	.pf-capture[data-device="mobile"] .pf-capture-view {
+		width: min(100% - 32px, 300px);
+		border-radius: 32px;
+	}
+	.pf-capture[data-device="tablet"],
+	.pf-capture[data-device="mobile"] {
+		background: var(--pf-hover);
+	}
+	.pf-capture-bar b {
+		flex: 1;
+		margin: 0 12px;
+		padding: 3px 10px;
+		border-radius: 6px;
+		background: var(--pf-panel);
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--pf-soft);
+		text-align: center;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.pf-capture-view {
+		height: min(760px, calc(100vh - 210px));
+		background: #fff;
+		overscroll-behavior: contain;
+	}
+	.pf-capture-view img {
+		display: block;
+		width: 100%;
+		height: auto;
+		user-select: none;
+		-webkit-user-drag: none;
+	}
+	.pf-embed figcaption {
+		font-size: 13px;
+		color: var(--pf-soft);
+	}
+
+	/* Narrower windows: no room to dock, so the contents only float */
+	@media (max-width: 1099px) {
+		.pf-app[data-toc="open"] .pf-rail {
+			display: block;
+		}
+	}
+
+	/* Smaller screens: the focused view fills the screen, arrows move to its bar */
+	@media (max-width: 899px) {
+		.pf-modal {
+			padding: 0;
+		}
+		.pf-modal-panel {
+			max-height: none;
+			border-radius: 0;
+		}
+		.pf-side {
+			display: none;
+		}
+		.pf-step-bar {
+			display: flex;
+		}
+		.pf-modal-pos {
+			display: none;
+		}
+		.pf-modal-bar {
+			flex-wrap: wrap;
+			padding: 8px 8px 8px 16px;
+		}
+		.pf-crumbs li:first-child {
+			display: none;
+		}
+		.pf-crumbs li:nth-child(2)::before {
+			content: none;
+		}
+		.pf-crumbs [aria-current] {
+			max-width: 18ch;
+		}
+		.pf-modal-body {
+			display: block;
+		}
+		.pf-modal-info {
+			position: static;
+			padding: 20px 16px 8px;
+		}
+		.pf-modal-body .pf-record-media {
+			padding: 12px 16px 32px;
+		}
+	}
+
+	/* Phones: one column, the page scrolls as usual */
+	@media (max-width: 719px) {
+		.pf-app {
+			display: block;
+			height: auto;
+			min-height: 0;
+		}
+		/* No room for a rail: the button stays pinned at the top left */
+		.pf-rail {
+			display: none !important;
+		}
+		.pf-app .pf-panel-btn {
+			position: fixed;
+			top: calc(4rem + 10px);
+			left: 10px;
+			background: var(--pf-panel);
+			box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+		}
+		.pf-app[data-toc="float"] .pf-toc {
+			position: fixed;
+			top: 4rem;
+			bottom: 0;
+			left: 0;
+			padding-top: 16px;
+		}
+		.pf-main {
+			overflow: visible;
+			padding: 76px 16px 64px;
+		}
+		.pf-items {
+			grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 20px 14px;
+		}
+		.pf-app[data-view="list"] .pf-list-head,
+		.pf-app[data-view="list"] .pf-card {
+			grid-template-columns: 56px minmax(0, 1fr);
+		}
+		.pf-app[data-view="list"] .pf-list-head span:nth-child(n + 3),
+		.pf-app[data-view="list"] .pf-card-other,
+		.pf-app[data-view="list"] .pf-card-assets-col {
+			display: none;
+		}
+		.pf-app[data-view="list"] .pf-thumb {
+			width: 56px;
+			height: 42px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pf-chev svg {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	type ClientItem = {
+		id: string;
+		title: string;
+		typeLabel: string;
+		collection: string;
+		collectionLabel: string;
+		typeGroupLabel: string;
+		client: string;
+		year: string;
+		hat: string;
+		caption: string;
+		url: string;
+		host: string;
+		type: string;
+		assets: string;
+		media: { src: string; alt: string; group?: string; kind?: string; device?: string }[];
+		embed: { kind: "youtube" | "instagram"; src: string; title: string } | null;
+	};
+	type ClientData = {
+		items: Record<string, ClientItem>;
+		legacyRoutes: Record<string, string>;
+		legacySections: Record<string, string>;
+	};
+
+	function initPortfolioIndex() {
+		const root = document.querySelector<HTMLElement>("[data-pf-root]");
+		const dataEl = document.getElementById("pf-data");
+		if (!root || !dataEl || root.dataset.ready === "true") return;
+		root.dataset.ready = "true";
+
+		const data = JSON.parse(dataEl.textContent || "{}") as ClientData;
+		const record = root.querySelector<HTMLDialogElement>("[data-pf-record]")!;
+		const modalBody = record.querySelector<HTMLElement>("[data-pf-modal-body]")!;
+		const input = root.querySelector<HTMLInputElement>("[data-pf-q]")!;
+		const resultEl = root.querySelector<HTMLElement>("[data-pf-result]")!;
+		const clearBtn = root.querySelector<HTMLButtonElement>("[data-pf-clear]")!;
+		const emptyEl = root.querySelector<HTMLElement>("[data-pf-empty]")!;
+		const total = Object.keys(data.items).length;
+		const $$ = (sel: string): HTMLElement[] =>
+			Array.from(root.querySelectorAll<HTMLElement>(sel));
+
+		const state = {
+			mode: "company" as "company" | "type",
+			view: "gallery" as "gallery" | "list",
+			sel: null as string | null,
+			pref: null as null | "open" | "closed",
+			floating: false,
+			spy: null as string | null,
+			pinned: {} as Record<string, boolean>,
+		};
+		const narrowMq = window.matchMedia("(max-width: 1099px)");
+
+		const visibleSections = () =>
+			$$(`[data-for-mode="${state.mode}"] [data-pf-section]`).filter((s) => !s.hidden);
+
+		// Contents, Notion-style. Pinned: docked beside the work (the default on
+		// wide windows). Unpinned: folded away behind the panel icon, floating
+		// open while the icon, the left edge or the panel itself is hovered, or
+		// after a tap. Narrow windows have no room to dock, so they only float.
+		function isPinned() {
+			if (narrowMq.matches) return false;
+			return state.pref === null ? true : state.pref === "open";
+		}
+		function applyToc() {
+			const pinned = isPinned();
+			if (pinned) state.floating = false;
+			root!.dataset.toc = pinned ? "open" : state.floating ? "float" : "closed";
+			const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
+			if (menu) {
+				const shown = pinned || state.floating;
+				const label = pinned ? "Hide contents" : shown ? "Keep contents open" : "Show contents";
+				menu.setAttribute("aria-expanded", String(shown));
+				menu.setAttribute("aria-label", narrowMq.matches && shown ? "Hide contents" : label);
+				menu.title = menu.getAttribute("aria-label")!;
+			}
+		}
+		let floatTimer = 0;
+		function setFloating(on: boolean) {
+			window.clearTimeout(floatTimer);
+			if (isPinned() || state.floating === on) return;
+			state.floating = on;
+			applyToc();
+		}
+		function floatSoon(on: boolean) {
+			window.clearTimeout(floatTimer);
+			floatTimer = window.setTimeout(() => setFloating(on), on ? 60 : 280);
+		}
+
+		// Once the visitor picks something from floating contents, fold them.
+		function foldTocIfFloating() {
+			if (state.floating) setFloating(false);
+		}
+
+		function applySpy() {
+			const sections = visibleSections();
+			const spyId = sections.some((s) => s.id === state.spy)
+				? state.spy
+				: (sections[0]?.id ?? null);
+			$$("[data-pf-group]").forEach((g) => {
+				const id = g.dataset.pfGroup!;
+				const current = id === spyId ? "true" : "false";
+				const line = g.querySelector<HTMLElement>(".pf-line");
+				if (line) line.dataset.current = current;
+				const chev = g.querySelector<HTMLButtonElement>("[data-pf-chev]");
+				const list = g.querySelector<HTMLElement>(".pf-toc-list");
+				if (chev && list) {
+					const pin = state.pinned[id];
+					const open = pin === undefined ? id === spyId : pin;
+					list.hidden = !open;
+					chev.setAttribute("aria-expanded", String(open));
+					chev.setAttribute("aria-label", `${open ? "Hide" : "Show"} ${chev.dataset.label}`);
+				}
+			});
+		}
+
+		function applyFilter() {
+			const needle = input!.value.trim().toLowerCase();
+			let shown = 0;
+			$$("[data-pf-filter][data-search]").forEach((li) => {
+				const match = !needle || (li.dataset.search ?? "").includes(needle);
+				li.hidden = !match;
+			});
+			const matching: Set<string> = new Set();
+			Object.values(data.items).forEach((it) => {
+				const sel = `[data-for-mode="company"] [data-pf-filter="${it.id}"][data-search]`;
+				const li = root!.querySelector<HTMLElement>(sel);
+				if (li && !li.hidden) matching.add(it.id);
+			});
+			shown = matching.size;
+			$$("[data-pf-filter]:not([data-search])").forEach((li) => {
+				li.hidden = !matching.has(li.dataset.pfFilter!);
+			});
+			$$("[data-pf-section]").forEach((sec) => {
+				const n = sec.querySelectorAll("[data-pf-filter]:not([hidden])").length;
+				sec.hidden = n === 0;
+				$$(`[data-pf-count="${sec.id}"]`).forEach((c) => (c.textContent = String(n)));
+				$$(`[data-pf-group="${sec.id}"]`).forEach((g) => (g.hidden = n === 0));
+			});
+			$$("[data-pf-shown]").forEach((el) => (el.textContent = String(shown)));
+			emptyEl!.hidden = shown !== 0;
+			clearBtn!.hidden = !needle;
+			resultEl!.textContent = needle
+				? `${shown} of ${total} pieces match “${input!.value.trim()}”`
+				: `${total} pieces, grouped by ${state.mode}`;
+			applySpy();
+		}
+
+		function setMode(mode: "company" | "type") {
+			state.mode = mode;
+			state.spy = null;
+			state.pinned = {};
+			root!.dataset.mode = mode;
+			$$("[data-pf-mode]").forEach((b) =>
+				b.setAttribute("aria-pressed", String(b.dataset.pfMode === mode)),
+			);
+			applyFilter();
+		}
+
+		function setView(view: "gallery" | "list") {
+			state.view = view;
+			root!.dataset.view = view;
+			$$("[data-pf-view]").forEach((b) =>
+				b.setAttribute("aria-pressed", String(b.dataset.pfView === view)),
+			);
+		}
+
+		function el(tag: string, text?: string): HTMLElement {
+			const node = document.createElement(tag);
+			if (text !== undefined) node.textContent = text;
+			return node;
+		}
+
+		// The breadcrumb's section menu: every section that has something
+		// showing. Picking one opens its first piece without leaving the view.
+		const sectionSelect = record.querySelector("[data-pf-crumb-select]") as HTMLSelectElement;
+		function fillSections(it: ClientItem) {
+			const seen: string[] = [];
+			sectionSelect.replaceChildren();
+			sequence().forEach((id) => {
+				const item = data.items[id];
+				const gid = groupIdFor(item);
+				if (seen.includes(gid)) return;
+				seen.push(gid);
+				const opt = document.createElement("option");
+				opt.value = id;
+				opt.dataset.group = gid;
+				opt.textContent = state.mode === "company" ? item.collectionLabel : item.typeGroupLabel;
+				sectionSelect.append(opt);
+			});
+			const current = Array.from(sectionSelect.options).find((o) => o.dataset.group === groupIdFor(it));
+			if (current) current.selected = true;
+		}
+		sectionSelect.addEventListener("change", () => {
+			if (sectionSelect.value) select(sectionSelect.value, { replace: true });
+		});
+
+		// The piece menu: the other pieces in this section, to jump ahead.
+		const pieceSelect = record.querySelector("[data-pf-piece-select]") as HTMLSelectElement;
+		function fillPieces(it: ClientItem) {
+			pieceSelect.replaceChildren();
+			sequence()
+				.filter((id) => groupIdFor(data.items[id]) === groupIdFor(it))
+				.forEach((id) => {
+					const opt = document.createElement("option");
+					opt.value = id;
+					opt.textContent = data.items[id].title;
+					opt.selected = id === it.id;
+					pieceSelect.append(opt);
+				});
+		}
+		pieceSelect.addEventListener("change", () => {
+			if (pieceSelect.value) select(pieceSelect.value, { replace: true });
+		});
+
+		// One image in focus. null means the piece's overview (its gallery).
+		const stage = record.querySelector<HTMLElement>("[data-pf-stage]")!;
+		const stageImg = stage.querySelector("[data-pf-stage-img]") as HTMLImageElement;
+		const imgCrumb = record.querySelector<HTMLElement>("[data-pf-img-crumb]")!;
+		const imgSelect = record.querySelector("[data-pf-img-select]") as HTMLSelectElement;
+		const gridBtn = record.querySelector<HTMLElement>("[data-pf-grid]")!;
+		const stageList = record.querySelector<HTMLElement>("[data-pf-stage-list]")!;
+		let images: ClientItem["media"] = [];
+		let imgIndex: number | null = null;
+		let imgOpener: HTMLElement | null = null;
+		// A piece whose images come in labelled sets (MassHealth Reports, Oregon
+		// Health Plan) opens a whole set at once to scroll through, and the
+		// arrows move between sets. Otherwise it's one image at a time.
+		type Run = { name: string; start: number; end: number };
+		let runs: Run[] = [];
+		let shownRun = -1;
+		const byRuns = () => runs.length > 1;
+		const runOf = (n: number) => runs.findIndex((r) => n >= r.start && n < r.end);
+		function showImage(n: number | null) {
+			imgIndex = n === null ? null : Math.max(0, Math.min(images.length - 1, n));
+			const on = imgIndex !== null;
+			record.dataset.img = String(on);
+			stage.hidden = !on;
+			imgCrumb.hidden = !on;
+			gridBtn.hidden = !on;
+			stage.dataset.list = String(on && byRuns());
+			stageList.hidden = !(on && byRuns());
+			if (imgIndex !== null && byRuns()) {
+				const r = runOf(imgIndex);
+				if (r !== shownRun) {
+					shownRun = r;
+					stageList.replaceChildren();
+					for (let k = runs[r].start; k < runs[r].end; k++) {
+						const im = el("img") as HTMLImageElement;
+						im.src = images[k].src;
+						im.alt = images[k].alt;
+						im.decoding = "async";
+						im.loading = k - imgIndex > 3 ? "lazy" : "eager";
+						im.dataset.k = String(k);
+						stageList.append(im);
+					}
+				}
+				imgSelect.value = String(runs[r].start);
+				// Land on the picked image once the ones above it have their size.
+				const want = imgIndex;
+				const above = (Array.from(stageList.querySelectorAll("img")) as HTMLImageElement[]).filter(
+					(im) => Number(im.dataset.k) <= want,
+				);
+				stageList.scrollTop = 0;
+				Promise.all(above.map((im) => im.decode().catch(() => {}))).then(() => {
+					if (imgIndex !== want) return;
+					const target = stageList.querySelector<HTMLElement>(`[data-k="${want}"]`);
+					if (target && want !== runs[runOf(want)].start) stageList.scrollTop = target.offsetTop - 24;
+				});
+				stageList.focus({ preventScroll: true });
+			} else if (imgIndex !== null) {
+				const m = images[imgIndex];
+				stageImg.src = m.src;
+				stageImg.alt = m.alt;
+				(stage.querySelector("[data-pf-stage-cap]") as HTMLElement).textContent = m.group || "";
+				imgSelect.value = String(imgIndex);
+				[imgIndex - 1, imgIndex + 1].forEach((k) => {
+					if (images[k]) new Image().src = images[k].src;
+				});
+			} else {
+				stageImg.removeAttribute("src");
+				stageList.replaceChildren();
+				shownRun = -1;
+				if (imgOpener && document.contains(imgOpener)) imgOpener.focus({ preventScroll: true });
+			}
+			const it = state.sel ? data.items[state.sel] : undefined;
+			if (it) updateSteps(it);
+		}
+		imgSelect.addEventListener("change", () => showImage(Number(imgSelect.value)));
+
+		function fillRecord(it: ClientItem) {
+			const q = (k: string) => record.querySelector<HTMLElement>(`[data-pf-rec="${k}"]`)!;
+			fillSections(it);
+			fillPieces(it);
+			q("title").textContent = it.title;
+			q("caption").textContent = it.caption;
+			const live = q("url") as HTMLAnchorElement;
+			live.hidden = !it.url;
+			if (it.url) {
+				live.href = it.url;
+				q("urlLabel").textContent = it.host ? `View on ${it.host}` : "View it live";
+			}
+			const facts = q("facts");
+			facts.replaceChildren();
+			const rows: [string, string][] = [
+				["Type", it.typeLabel],
+				["Client", it.client],
+				["Year", it.year],
+				["Hat", it.hat],
+				["Assets", it.url ? "" : it.assets],
+			];
+			rows
+				.filter(([, v]) => v)
+				.forEach(([k, v]) => {
+					facts.append(el("dt", k), el("dd", v));
+				});
+			const media = q("media");
+			media.replaceChildren();
+			const embed = it.embed;
+			if (embed) {
+				const fig = el("figure") as HTMLElement;
+				fig.className = "pf-embed";
+				fig.dataset.kind = embed.kind;
+				const frame = el("iframe") as HTMLIFrameElement;
+				frame.src = embed.src;
+				frame.title = `${embed.title} (${embed.kind === "youtube" ? "YouTube" : "Instagram"})`;
+				frame.loading = "lazy";
+				frame.referrerPolicy = "strict-origin-when-cross-origin";
+				frame.allowFullscreen = true;
+				frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write");
+				fig.append(frame);
+				media.append(fig);
+			}
+			// A website's capture: a still copy in a browser frame, scrolled
+			// inside the frame. Nothing in it can be clicked.
+			const captures = it.media.filter((m) => m.kind === "capture");
+			if (captures.length) {
+				const fig = el("figure") as HTMLElement;
+				fig.className = "pf-capture";
+				const bar = el("div") as HTMLElement;
+				bar.className = "pf-capture-bar";
+				const dots = el("span") as HTMLElement;
+				dots.className = "pf-capture-dots";
+				dots.setAttribute("aria-hidden", "true");
+				dots.append(el("i"), el("i"), el("i"));
+				bar.append(dots, el("b", it.host || ""));
+				const view = el("div") as HTMLElement;
+				view.className = "pf-capture-view pf-scroll";
+				view.tabIndex = 0;
+				view.setAttribute("role", "img");
+				const shot = el("img") as HTMLImageElement;
+				shot.alt = "";
+				shot.decoding = "async";
+				view.append(shot);
+				const show = (m: ClientItem["media"][number]) => {
+					fig.dataset.device = m.device || "desktop";
+					shot.src = m.src;
+					view.setAttribute("aria-label", m.alt);
+					view.scrollTop = 0;
+					sizes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.src === m.src)));
+				};
+				// Desktop / Tablet / Phone, when the site was captured at each size.
+				const sizes = el("div") as HTMLElement;
+				sizes.className = "pf-capture-sizes";
+				sizes.setAttribute("role", "group");
+				sizes.setAttribute("aria-label", "Screen size");
+				const names: Record<string, string> = { desktop: "Desktop", tablet: "Tablet", mobile: "Phone" };
+				if (captures.length > 1) {
+					captures.forEach((m) => {
+						const b = el("button", names[m.device || "desktop"] || "Desktop") as HTMLButtonElement;
+						b.type = "button";
+						b.dataset.src = m.src;
+						b.addEventListener("click", () => show(m));
+						sizes.append(b);
+					});
+					bar.append(sizes);
+				}
+				fig.append(bar, view);
+				media.append(fig);
+				show(captures[0]);
+			}
+			// A video's only image is its thumbnail, which the player already shows.
+			const rest = it.media.filter((m) => m.kind !== "capture");
+			images = embed && rest.length <= 1 ? [] : rest;
+			runs = [];
+			images.forEach((m, n) => {
+				const last = runs[runs.length - 1];
+				if (last && last.name === (m.group || "")) last.end = n + 1;
+				else runs.push({ name: m.group || "", start: n, end: n + 1 });
+			});
+			shownRun = -1;
+			stageList.replaceChildren();
+			imgSelect.replaceChildren();
+			if (byRuns()) {
+				runs.forEach((r) => {
+					const opt = document.createElement("option");
+					opt.value = String(r.start);
+					opt.textContent = r.name || "Other";
+					imgSelect.append(opt);
+				});
+			} else {
+				images.forEach((m, n) => {
+					const opt = document.createElement("option");
+					opt.value = String(n);
+					opt.textContent = `${n + 1} of ${images.length}`;
+					imgSelect.append(opt);
+				});
+			}
+			imgIndex = null;
+			imgOpener = null;
+			record.dataset.img = "false";
+			stage.hidden = true;
+			stage.dataset.list = "false";
+			stageList.hidden = true;
+			imgCrumb.hidden = true;
+			gridBtn.hidden = true;
+			// Several images: a gallery first; pick one to see it on its own.
+			const gallery = images.length > 1;
+			media.classList.toggle("pf-grid", gallery);
+			let lastGroup: string | undefined;
+			images.forEach((m, n) => {
+				if (m.group && m.group !== lastGroup) media.append(el("h3", m.group));
+				lastGroup = m.group;
+				if (gallery) {
+					const b = el("button") as HTMLButtonElement;
+					b.type = "button";
+					b.className = "pf-grid-btn";
+					b.dataset.pfImg = String(n);
+					b.setAttribute("aria-label", `${m.alt} (view on its own)`);
+					const thumb = el("img") as HTMLImageElement;
+					thumb.src = m.src;
+					thumb.alt = "";
+					thumb.loading = "lazy";
+					thumb.decoding = "async";
+					b.append(thumb);
+					media.append(b);
+					return;
+				}
+				const a = el("a") as HTMLAnchorElement;
+				a.href = m.src;
+				a.target = "_blank";
+				a.rel = "noopener";
+				a.setAttribute("aria-label", `${m.alt} (full size, opens in a new tab)`);
+				const img = el("img") as HTMLImageElement;
+				img.src = m.src;
+				img.alt = m.alt;
+				img.loading = "lazy";
+				img.decoding = "async";
+				a.append(img);
+				media.append(a);
+			});
+			modalBody.scrollTop = 0;
+		}
+
+		// The pieces the visitor can step through: what's showing, in page order.
+		function sequence(): string[] {
+			return $$(`[data-for-mode="${state.mode}"] [data-pf-filter][data-search]`)
+				.filter((li) => {
+					const section = li.closest<HTMLElement>("[data-pf-section]");
+					return !li.hidden && !(section && section.hidden);
+				})
+				.map((li) => li.dataset.pfFilter!);
+		}
+
+		function groupIdFor(it: ClientItem) {
+			return state.mode === "company" ? `company-${slugify(it.collection)}` : `type-${slugify(it.type)}`;
+		}
+
+		function updateSteps(it: ClientItem) {
+			if (imgIndex !== null && byRuns()) {
+				const r = runOf(imgIndex);
+				const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+				btns.forEach((b) => {
+					const back = b.dataset.pfStep === "-1";
+					const to = runs[back ? r - 1 : r + 1];
+					b.disabled = !to;
+					b.dataset.target = "";
+					const label = to ? `${back ? "Previous" : "Next"}: ${to.name || "Other"} (${back ? "←" : "→"})` : `No ${back ? "previous" : "next"} set`;
+					b.setAttribute("aria-label", label);
+					b.title = label;
+				});
+				const posEl = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+				if (posEl) posEl.textContent = `${runs[r].end - runs[r].start} images`;
+				return;
+			}
+			if (imgIndex !== null) {
+				const i = imgIndex;
+				const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+				btns.forEach((b) => {
+					const back = b.dataset.pfStep === "-1";
+					const ok = back ? i > 0 : i < images.length - 1;
+					b.disabled = !ok;
+					b.dataset.target = "";
+					const label = ok ? `${back ? "Previous" : "Next"} image (${back ? "←" : "→"})` : `No ${back ? "previous" : "next"} image`;
+					b.setAttribute("aria-label", label);
+					b.title = label;
+				});
+				const posEl = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+				if (posEl) posEl.textContent = `Image ${i + 1} of ${images.length}`;
+				return;
+			}
+			const ids = sequence();
+			const i = ids.indexOf(it.id);
+			const prev = i > 0 ? data.items[ids[i - 1]] : undefined;
+			const next = i >= 0 && i < ids.length - 1 ? data.items[ids[i + 1]] : undefined;
+			const stepBtns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+			stepBtns.forEach((b) => {
+				const back = b.dataset.pfStep === "-1";
+				const target = back ? prev : next;
+				b.disabled = !target;
+				b.dataset.target = target ? target.id : "";
+				const label = target
+					? `${back ? "Previous" : "Next"}: ${target.title}`
+					: `No ${back ? "previous" : "next"} piece`;
+				b.setAttribute("aria-label", label);
+				b.title = label;
+			});
+			const pos = record.querySelector<HTMLElement>("[data-pf-rec='pos']");
+			if (pos) pos.textContent = i >= 0 ? `${i + 1} of ${ids.length}` : "";
+		}
+
+		// Full screen: the view goes edge to edge and dark, and takes the whole
+		// screen where the browser allows it (not iPhone, which keeps the CSS
+		// version). It stays on while stepping, until turned off.
+		const fullBtn = record.querySelector<HTMLElement>("[data-pf-full]")!;
+		function syncFull(on: boolean) {
+			record.dataset.full = String(on);
+			fullBtn.setAttribute("aria-pressed", String(on));
+			const label = on ? "Exit full screen (F)" : "Full screen (F)";
+			fullBtn.setAttribute("aria-label", label);
+			fullBtn.title = label;
+		}
+		function toggleFull() {
+			const on = record.dataset.full !== "true";
+			syncFull(on);
+			if (on && record.requestFullscreen) record.requestFullscreen().catch(() => {});
+			if (!on && document.fullscreenElement === record) document.exitFullscreen().catch(() => {});
+		}
+		// The browser's own Escape leaves full screen but keeps the view open.
+		document.addEventListener("fullscreenchange", () => {
+			if (!document.fullscreenElement && record.dataset.full === "true" && record.open) syncFull(false);
+		});
+
+		// Fetch the next and previous pieces' first image so stepping feels instant.
+		function warmNeighbours() {
+			const btns = Array.from(record.querySelectorAll("[data-pf-step]")) as HTMLButtonElement[];
+			btns.forEach((b) => {
+				const n = b.dataset.target ? data.items[b.dataset.target] : undefined;
+				const m = n && n.media[0];
+				if (m && !n.embed) new Image().src = m.src;
+			});
+		}
+
+		let lockedScroll = "";
+		function select(id: string | null, opts: { push?: boolean; replace?: boolean } = {}) {
+			const it = id ? data.items[id] : undefined;
+			state.sel = it ? it.id : null;
+			root!.dataset.sel = String(!!it);
+			$$("[data-pf-open]").forEach((a) =>
+				a.setAttribute("aria-current", String(a.dataset.pfOpen === state.sel)),
+			);
+			if (it) {
+				fillRecord(it);
+				updateSteps(it);
+				warmNeighbours();
+				state.spy = groupIdFor(it);
+				// Refilling drops the focused thumbnail; keep focus in the view.
+				if (record.open && !record.contains(document.activeElement)) {
+					const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+					if (panel) panel.focus({ preventScroll: true });
+				}
+				if (!record.open) {
+					lockedScroll = document.documentElement.style.overflow;
+					document.documentElement.style.overflow = "hidden";
+					record.showModal();
+					const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+					if (panel) panel.focus({ preventScroll: true });
+				}
+			} else if (record.open) {
+				record.close();
+			}
+			if (opts.push || opts.replace) {
+				const base = `${window.location.pathname}${window.location.search}`;
+				const url = `${base}#portfolio${it ? `/${it.id}` : ""}`;
+				if (opts.replace) history.replaceState(null, "", url);
+				else history.pushState(null, "", url);
+			}
+			applySpy();
+		}
+
+		function focusCard(id: string | null) {
+			const card = id
+				? root!.querySelector<HTMLElement>(`[data-for-mode="${state.mode}"] [data-pf-open="${id}"]`)
+				: null;
+			if (card) card.focus();
+		}
+
+		// However the view closes (button, Escape, backdrop), tidy up after it.
+		record.addEventListener("cancel", (event) => {
+			if (imgIndex !== null) {
+				event.preventDefault();
+				showImage(null);
+			}
+		});
+		record.addEventListener("close", () => {
+			document.documentElement.style.overflow = lockedScroll;
+			if (document.fullscreenElement === record) document.exitFullscreen().catch(() => {});
+			// Drop any player so a video doesn't keep playing behind the page.
+			const mediaBox = record.querySelector<HTMLElement>("[data-pf-rec='media']");
+			if (mediaBox) mediaBox.replaceChildren();
+			if (state.sel) {
+				const id = state.sel;
+				select(null, { push: true });
+				focusCard(id);
+			}
+		});
+
+		function step(dir: number) {
+			if (imgIndex !== null && byRuns()) {
+				const to = runs[runOf(imgIndex) + dir];
+				if (to) showImage(to.start);
+				return;
+			}
+			if (imgIndex !== null) {
+				const n = imgIndex + dir;
+				if (n >= 0 && n < images.length) showImage(n);
+				return;
+			}
+			const btn = record.querySelector<HTMLButtonElement>(`[data-pf-step="${dir}"]`);
+			const target = btn ? btn.dataset.target : "";
+			if (target) select(target, { replace: true });
+		}
+
+		function slugify(s: string) {
+			return s
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.replace(/^-|-$/g, "");
+		}
+
+		function jumpTo(sectionId: string) {
+			const target = document.getElementById(sectionId);
+			if (!target) return;
+			state.spy = sectionId;
+			applySpy();
+			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+		}
+
+		// Clicks
+		root.addEventListener("click", (event) => {
+			const t = event.target as Element;
+			const open = t.closest<HTMLElement>("[data-pf-open]");
+			if (open) {
+				event.preventDefault();
+				foldTocIfFloating();
+				select(open.dataset.pfOpen!, { push: true });
+				return;
+			}
+			const jump = t.closest<HTMLElement>("[data-pf-jump]");
+			if (jump) {
+				event.preventDefault();
+				foldTocIfFloating();
+				jumpTo(jump.dataset.pfJump!);
+				return;
+			}
+			const imgBtn = t.closest<HTMLElement>("[data-pf-img]");
+			if (imgBtn) {
+				imgOpener = imgBtn;
+				showImage(Number(imgBtn.dataset.pfImg));
+				const panel = record.querySelector<HTMLElement>("[data-pf-panel]");
+				if (panel) panel.focus({ preventScroll: true });
+				return;
+			}
+			if (t.closest("[data-pf-grid]")) {
+				showImage(null);
+				return;
+			}
+			const stepBtn = t.closest<HTMLButtonElement>("[data-pf-step]");
+			if (stepBtn) {
+				step(stepBtn.dataset.pfStep === "-1" ? -1 : 1);
+				return;
+			}
+			const crumb = t.closest<HTMLElement>("[data-pf-crumb]");
+			if (crumb) {
+				const it = state.sel ? data.items[state.sel] : undefined;
+				record.close();
+				if (crumb.dataset.pfCrumb === "group" && it) jumpTo(groupIdFor(it));
+				else window.scrollTo({ top: 0 });
+				return;
+			}
+			if (t === record) {
+				// A click on the dimmed area around the panel closes the view.
+				record.close();
+				return;
+			}
+			const chev = t.closest<HTMLElement>("[data-pf-chev]");
+			if (chev) {
+				const id = chev.dataset.pfChev!;
+				state.pinned[id] = chev.getAttribute("aria-expanded") !== "true";
+				applySpy();
+				return;
+			}
+			const mode = t.closest<HTMLElement>("[data-pf-mode]");
+			if (mode) return setMode(mode.dataset.pfMode as "company" | "type");
+			const view = t.closest<HTMLElement>("[data-pf-view]");
+			if (view) return setView(view.dataset.pfView as "gallery" | "list");
+			if (t.closest("[data-pf-menu]")) {
+				// Wide windows: docked contents fold into the rail, folded or
+				// floating ones dock. Narrow windows: open or close the float.
+				if (narrowMq.matches) setFloating(!state.floating);
+				else {
+					window.clearTimeout(floatTimer);
+					state.pref = isPinned() ? "closed" : "open";
+					state.floating = false;
+					applyToc();
+				}
+				return;
+			}
+			if (t.closest("[data-pf-close]")) {
+				record.close();
+				return;
+			}
+			if (t.closest("[data-pf-full]")) {
+				toggleFull();
+				return;
+			}
+			if (t.closest("[data-pf-clear]")) {
+				input!.value = "";
+				applyFilter();
+				input!.focus();
+			}
+		});
+
+		root.querySelector("[data-pf-search]")?.addEventListener("submit", (e) => e.preventDefault());
+		input.addEventListener("input", applyFilter);
+
+		// Arrow keys step through pieces while the focused view is open.
+		// F toggles full screen.
+		// Listen on the document: after a deep link, focus may not be inside yet.
+		document.addEventListener("keydown", (event) => {
+			if (!record.open || event.metaKey || event.ctrlKey || event.altKey) return;
+			// Leave the keys alone while the section menu has focus.
+			if ((event.target as Element).closest("select")) return;
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
+				step(-1);
+			} else if (event.key === "ArrowRight") {
+				event.preventDefault();
+				step(1);
+			} else if (event.key === "f" || event.key === "F") {
+				event.preventDefault();
+				toggleFull();
+			}
+		});
+		// Swipe left or right on a touch screen to step, like a photo viewer.
+		let swipeX = 0;
+		let swipeY = 0;
+		record.addEventListener(
+			"touchstart",
+			(e) => {
+				swipeX = e.touches[0].clientX;
+				swipeY = e.touches[0].clientY;
+			},
+			{ passive: true },
+		);
+		record.addEventListener(
+			"touchend",
+			(e) => {
+				const dx = e.changedTouches[0].clientX - swipeX;
+				const dy = e.changedTouches[0].clientY - swipeY;
+				if ((e.target as Element).closest("iframe")) return;
+				if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx > 0 ? -1 : 1);
+			},
+			{ passive: true },
+		);
+		root.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && state.floating && !record.open) {
+				setFloating(false);
+				const menu = root!.querySelector<HTMLElement>("[data-pf-menu]");
+				if (menu) menu.focus();
+			}
+		});
+
+		// Hover to float the contents open (mouse and pen only; touch taps).
+		const toc = root.querySelector<HTMLElement>("#pf-toc")!;
+		const hoverTargets = [
+			root.querySelector<HTMLElement>("[data-pf-menu]"),
+			root.querySelector<HTMLElement>("[data-pf-edge]"),
+			toc,
+		];
+		hoverTargets.forEach((el) => {
+			if (!el) return;
+			el.addEventListener("pointerenter", (e) => {
+				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(true);
+			});
+			el.addEventListener("pointerleave", (e) => {
+				if (e.pointerType !== "touch" && !narrowMq.matches) floatSoon(false);
+			});
+		});
+		// Keyboard: tabbing out of floating contents folds them.
+		toc.addEventListener("focusout", (e) => {
+			const next = e.relatedTarget as Node | null;
+			if (state.floating && next && !toc.contains(next)) setFloating(false);
+		});
+		// A tap or click outside floating contents folds them.
+		document.addEventListener("pointerdown", (e) => {
+			const t = e.target as Node;
+			const menu = root!.querySelector("[data-pf-menu]");
+			if (state.floating && !toc.contains(t) && !(menu && menu.contains(t))) setFloating(false);
+		});
+
+		// Keep the contents in step with the section in view.
+		const onScroll = () => {
+			const top = 64 + 96;
+			let cur: string | null = null;
+			visibleSections().forEach((s) => {
+				if (s.getBoundingClientRect().top <= top) cur = s.id;
+			});
+			if (cur && cur !== state.spy) {
+				state.spy = cur;
+				applySpy();
+			}
+		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		narrowMq.addEventListener("change", () => {
+			state.pref = null;
+			state.floating = false;
+			applyToc();
+		});
+
+		// Deep links: #portfolio/<id>, old #portfolio/<route>, and #publishing etc.
+		function fromLocation() {
+			const hash = window.location.hash.replace(/^#/, "");
+			const [route, rest] = hash.split("/");
+			if (route === "portfolio") {
+				const id = rest ? (data.items[rest] ? rest : data.legacyRoutes[rest]) : null;
+				if (id !== (state.sel ?? null)) select(id && data.items[id] ? id : null);
+			} else if (data.legacySections[route]) {
+				select(null);
+				setMode("company");
+				requestAnimationFrame(() => jumpTo(data.legacySections[route]));
+			}
+		}
+		window.addEventListener("popstate", fromLocation);
+
+		applyFilter();
+		applyToc();
+		fromLocation();
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initPortfolioIndex);
+	} else {
+		initPortfolioIndex();
+	}
+</script>

@@ -42,7 +42,7 @@ This is a **single-page application** with client-side view switching (not Astro
 
 - `/` or `/#home` - Home view (ManyHatsDeskHero + ImpactCharts + Experience)
 - `/#resume` - no view: opens the contact dialog as a resume request (Resume links in the nav, footer and metrics do the same)
-- `/#portfolio` - Portfolio view
+- `/#portfolio` - Portfolio view (the two-way index; `/#portfolio/<entry id>` opens one piece)
 - `/#styleguide` - Style guide view
 - `/#colophon` - Colophon view
 
@@ -69,6 +69,18 @@ Past homepage designs are kept as previewable archives so they stay one click aw
 - **Live but noindexed:** the `/versions` pages deploy with the rest of the site, but every one sets `noindex` (so it stays out of search) and is excluded from the sitemap (filter in `astro.config.mjs`). The footer shows a "Homepage versions" row (v1–v3, current marked) that is a single link to the `/versions` gallery — the individual version chips are not links, so visitors reach the previews only through the gallery.
 - **Switcher:** archived previews hide the site navbar (`Layout` `hideNav`) and render `VersionSwitcher.astro` as a fixed header, to jump between versions (including back to the live site) or to the gallery. The version list lives in `src/data/site-versions.ts`, shared by the gallery and the switcher.
 - Adding a version: drop its component(s) under `src/components/versions/`, add a `src/pages/versions/<slug>.astro` route (`noindex`, `hideNav`, and `<VersionSwitcher current="<key>" />`), and add an entry to `src/data/site-versions.ts`.
+
+### Shared Portfolio
+
+Work entries come from Tony's shared portfolio repo, [tonyhikes/portfolio](https://github.com/tonyhikes/portfolio), which also feeds tonyissolid.com. Each entry is one JSON file with a `sites` list; this site shows the ones marked `personal`.
+
+- `scripts/sync-portfolio.mjs personal` runs before `dev` and `build` (npm `predev`/`prebuild`). It clones the portfolio, validates it, and writes `src/data/portfolio.json` plus any media to `public/portfolio-media/` (gitignored).
+- `src/data/portfolio.json` is committed on purpose: if the portfolio can't be reached, the build uses the last saved copy. Don't edit it by hand; change the entry in the portfolio repo.
+- `src/data/portfolio.ts` holds the types and `workSamples`, which `/work-samples` renders.
+- The Portfolio view is `PortfolioIndex.astro` (mounted through `Portfolio.astro`): the "two-way index" design from Tony's Design canvas. Entries group by company (`collection`) or by type, show as a gallery or list, filter by search, and open in a modal focused view (`<dialog>`) with breadcrumbs, prev/next buttons, arrow keys and swipe, plus a full-screen mode (button or F). YouTube and Instagram links play in their embed players. Websites show a still, scrollable full-page capture in a browser frame, with a Desktop / Tablet / Phone switch when captured at each size (a media item with `kind: "capture"`, made by the portfolio repo's `tools/capture-sites.mjs`), never the live site. The contents panel works like Notion's sidebar: one panel button that never moves; docked when open, otherwise folded into a slim shaded rail that floats the contents open on hover (narrow windows only float, phones have no rail). The modal breadcrumb has section and piece menus that switch without leaving the view. Pieces with several images open as a gallery; picking one shows it on its own (arrows step images, an image menu jumps, Esc returns to the gallery). When a piece's images come in labelled sets (`media[].group`), picking one opens its whole set to scroll, and the arrows move between sets. Focus rings in the portfolio fade after a moment. Group names, two-letter labels and section lines live in `src/data/portfolio-groups.ts`, along with the map that keeps old `/#portfolio/<route>` links working.
+- Portfolio images are not in this repo; they come from the portfolio repo's `media/` at build time.
+- To work against a local checkout of the portfolio: `PORTFOLIO_DIR=../portfolio npm run dev`.
+- The sync script's master copy is `tools/sync-portfolio.mjs` in the portfolio repo. Keep this copy identical.
 
 ### Performance Optimizations
 
@@ -145,7 +157,8 @@ src/
 │   ├── versions/               # Archived homepage designs (see Version Archive)
 │   ├── ImpactCharts.astro      # Data visualization component
 │   ├── Experience.astro        # Work experience timeline
-│   ├── Portfolio.astro         # Portfolio view
+│   ├── Portfolio.astro         # Portfolio view (mounts PortfolioIndex.astro)
+│   ├── PortfolioIndex.astro    # Two-way index portfolio, fed by the shared portfolio
 │   ├── StyleGuide.astro        # Design system documentation
 │   ├── Colophon.astro          # Site credits
 │   ├── Navbar.astro            # Navigation (triggers view switching)
