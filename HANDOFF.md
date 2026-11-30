@@ -1,6 +1,6 @@
 # Handoff
 
-**Last updated:** 2026-11-30 by Claude Code
+**Last updated:** 2026-11-30 (late) by Claude Code
 
 Any AI tool can read this and carry on. Keep it short, and replace old state rather than adding to it.
 
@@ -10,21 +10,21 @@ Tony Rosen's personal site, anthonyrosen.com (Astro 5 on Vercel). See `CLAUDE.md
 
 ## Where things stand
 
-- Branch `claude/project-thread-7bonld` moves all work entries to the shared portfolio repo (`tonyhikes/portfolio`) and replaces the old portfolio view with the "two-way index" design. Open as a pull request; not live yet.
-- Another session has unpushed local work on `codex/contact-footer-performance` (contact dialog and footer). This branch doesn't touch those files.
+- Live: the portfolio view is the "two-way index" fed by the shared portfolio repo (`tonyhikes/portfolio`). Websites show still full-page pictures (desktop/tablet/phone) at full height. The contents panel opens and closes only with its button, remembers its state, and its button follows the page until the footer. The navbar runs edge to edge so the logo sits in the same spot on every page.
+- Another session has unpushed local work on `codex/contact-footer-performance` (contact dialog and footer) on Tony's Mac. That branch is now behind `main`; pull `main` into it before continuing.
 
 ## Where work stopped
 
-The public `tonyhikes/portfolio` repo exists and holds the content (pushed 2026-11-30). The two-way index is built and checked at desktop and phone widths, in light and dark.
+All portfolio work through PR #46 is merged and live (2026-11-30). Tony signed off.
 
 ## Next steps
 
-1. Tony reviews the preview and approves the new copy (section lines for Writing and Social, the intro line).
-2. Merge, then add the Vercel deploy hook to the portfolio repo's secrets so content pushes rebuild the site.
+1. Add the Vercel deploy hook to the portfolio repo's secrets so content pushes rebuild the site.
+2. Retake website pictures when a site changes (portfolio README, "Website pictures").
 
 ## Waiting on Tony
 
-- Reviewing the preview and approving the merge.
+- The Vercel deploy hook secret (`VERCEL_DEPLOY_HOOK_PERSONAL`) in `tonyhikes/portfolio`.
 
 ## Watch out for
 
