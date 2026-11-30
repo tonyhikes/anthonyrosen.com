@@ -189,6 +189,15 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		data-toc="open"
 		data-sel="false"
 	>
+		<script is:inline>
+			// Before first paint: reopen the panel the way the visitor left it.
+			try {
+				if (localStorage.getItem("pf-panel") === "closed" && window.matchMedia("(min-width: 1100px)").matches)
+					document.currentScript.parentElement.dataset.toc = "closed";
+			} catch {
+				// Storage blocked: the panel opens as usual.
+			}
+		</script>
 		<!-- The one contents button. It sits in the same spot whether the
 		     contents are folded into the rail, floating or docked. -->
 		<div class="pf-dock">
@@ -1811,6 +1820,17 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 			pinned: {} as Record<string, boolean>,
 		};
 		const narrowMq = window.matchMedia("(max-width: 1099px)");
+		// Wide windows remember whether the panel was open or closed.
+		const PANEL_KEY = "pf-panel";
+		function savedPref(): null | "open" | "closed" {
+			try {
+				const v = localStorage.getItem(PANEL_KEY);
+				return v === "open" || v === "closed" ? v : null;
+			} catch {
+				return null;
+			}
+		}
+		state.pref = savedPref();
 
 		const visibleSections = () =>
 			$$(`[data-for-mode="${state.mode}"] [data-pf-section]`).filter((s) => !s.hidden);
@@ -2472,6 +2492,11 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 					state.pref = isPinned() ? "closed" : "open";
 					state.floating = false;
 					applyToc();
+					try {
+						localStorage.setItem(PANEL_KEY, state.pref);
+					} catch {
+						// Private mode or storage blocked: it just won't be remembered.
+					}
 				}
 				return;
 			}
@@ -2568,7 +2593,7 @@ const chevron = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 		};
 		window.addEventListener("scroll", onScroll, { passive: true });
 		narrowMq.addEventListener("change", () => {
-			state.pref = null;
+			state.pref = savedPref();
 			state.floating = false;
 			applyToc();
 		});
