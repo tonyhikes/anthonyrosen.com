@@ -198,6 +198,26 @@ const icons: Record<string, string> = {
 									<h3 class="ch-headline">
 										{`${hat.story.headline.lead} ${hat.story.headline.text}`}
 									</h3>
+								</>
+							) : (
+								<>
+									<h3 class="ch-headline">
+										{hat.word} {hat.rest}
+									</h3>
+									<p class="ch-sub">{hat.sub}</p>
+								</>
+							)}
+						</div>
+					))
+				}
+			</div>
+
+			{
+				hats.some((hat) => hat.story) && (
+					<div class="ch-story" data-swap>
+						{hats.map((hat, index) => (
+							<div data-hat-copy={hat.key} hidden={index !== 0}>
+								{hat.story && (
 									<ol class="ch-parts">
 										<li>
 											<h4 class="career-label">Why it mattered</h4>
@@ -212,19 +232,12 @@ const icons: Record<string, string> = {
 											<p class="ch-proof">{hat.story.proof}</p>
 										</li>
 									</ol>
-								</>
-							) : (
-								<>
-									<h3 class="ch-headline">
-										{hat.word} {hat.rest}
-									</h3>
-									<p class="ch-sub">{hat.sub}</p>
-								</>
-							)}
-						</div>
-					))
-				}
-			</div>
+								)}
+							</div>
+						))}
+					</div>
+				)
+			}
 		</div>
 	</div>
 
@@ -526,8 +539,18 @@ const icons: Record<string, string> = {
 
 	/* ---- small screens ---- */
 	/* the hat's story, under its headline */
+	/* the story, across the panel under the photo */
+	.ch-story {
+		flex: 1 1 100%;
+		min-width: 0;
+	}
+
+	.ch-story [hidden] {
+		display: none;
+	}
+
 	.ch-parts {
-		margin: 20px 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 		display: grid;
