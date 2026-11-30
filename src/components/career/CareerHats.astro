@@ -22,10 +22,10 @@ interface Props {
 	hats: CareerHat[];
 	/**
 	 * PREVIEW ONLY: a smaller photo and a shorter panel, for Tony to compare
-	 * (85, 75 or 65, percent of the photo's full size). Leave out for the
+	 * (85, 75 or 70, percent of the photo's full size). Leave out for the
 	 * full-size section. Each size needs its own `id` so ids stay unique.
 	 */
-	size?: 85 | 75 | 65;
+	size?: 85 | 75 | 70;
 	id?: string;
 }
 
@@ -603,15 +603,18 @@ const icons: Record<string, string> = {
 	.ch--s75 .ch-headline { margin-top: 12px; font-size: clamp(22px, 2.1vw, 28px); }
 	.ch--s75 .ch-sub { margin-top: 10px; font-size: 16px; }
 
-	.ch--s65 .ch-photo,
-	.ch--s65 .ch-deck { max-width: 273px; }
-	.ch--s65 .ch-photo { flex-basis: 182px; }
-	.ch--s65 .ch-deck { padding-top: 26px; }
-	.ch--s65 .ch-panel { padding: 20px 40px; gap: 20px 40px; }
-	.ch--s65 .ch-say { padding-top: 24px; }
-	.ch--s65 .ch-word { font-size: clamp(52px, 5.4vw, 80px); }
-	.ch--s65 .ch-headline { margin-top: 10px; font-size: clamp(21px, 1.9vw, 25px); }
-	.ch--s65 .ch-sub { margin-top: 8px; font-size: 16px; }
+	.ch--s70 .ch-photo,
+	.ch--s70 .ch-deck { max-width: 294px; }
+	.ch--s70 .ch-photo { flex-basis: 196px; }
+	.ch--s70 .ch-deck { padding-top: 28px; }
+	.ch--s70 .ch-panel { padding: 22px 42px; gap: 22px 42px; }
+	.ch--s70 .ch-say { padding-top: 26px; }
+	.ch--s70 .ch-word { font-size: clamp(54px, 5.8vw, 86px); }
+	.ch--s70 .ch-headline { margin-top: 10px; font-size: clamp(21px, 2vw, 26px); }
+	.ch--s70 .ch-sub { margin-top: 8px; font-size: 16px; }
+
+	/* the size previews show only the panel, not "What I did" */
+	.ch[class*="ch--s"] .ch-detail { display: none; }
 
 	@media (max-width: 640px) {
 		.ch {
