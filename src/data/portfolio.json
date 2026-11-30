@@ -10,7 +10,27 @@
 		"sites": [
 			"personal"
 		],
-		"order": 10
+		"order": 10,
+		"media": [
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-newsletter.jpg",
+				"alt": "Full-page picture of newsletter.alzamateurs.com",
+				"kind": "capture",
+				"device": "desktop"
+			},
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-newsletter-tablet.jpg",
+				"alt": "Full-page picture of newsletter.alzamateurs.com on a tablet",
+				"kind": "capture",
+				"device": "tablet"
+			},
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-newsletter-mobile.jpg",
+				"alt": "Full-page picture of newsletter.alzamateurs.com on a phone",
+				"kind": "capture",
+				"device": "mobile"
+			}
+		]
 	},
 	{
 		"id": "alz-amateurs-how-its-made",
@@ -24,7 +44,27 @@
 		"sites": [
 			"personal"
 		],
-		"order": 20
+		"order": 20,
+		"media": [
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-how-its-made.jpg",
+				"alt": "Full-page picture of alzamateurs.com",
+				"kind": "capture",
+				"device": "desktop"
+			},
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-how-its-made-tablet.jpg",
+				"alt": "Full-page picture of alzamateurs.com on a tablet",
+				"kind": "capture",
+				"device": "tablet"
+			},
+			{
+				"src": "/portfolio-media/captures/alz-amateurs-how-its-made-mobile.jpg",
+				"alt": "Full-page picture of alzamateurs.com on a phone",
+				"kind": "capture",
+				"device": "mobile"
+			}
+		]
 	},
 	{
 		"id": "bivy-marketing-site",
@@ -38,7 +78,27 @@
 		"sites": [
 			"personal"
 		],
-		"order": 30
+		"order": 30,
+		"media": [
+			{
+				"src": "/portfolio-media/captures/bivy-marketing-site.jpg",
+				"alt": "Full-page picture of bivystick.com",
+				"kind": "capture",
+				"device": "desktop"
+			},
+			{
+				"src": "/portfolio-media/captures/bivy-marketing-site-tablet.jpg",
+				"alt": "Full-page picture of bivystick.com on a tablet",
+				"kind": "capture",
+				"device": "tablet"
+			},
+			{
+				"src": "/portfolio-media/captures/bivy-marketing-site-mobile.jpg",
+				"alt": "Full-page picture of bivystick.com on a phone",
+				"kind": "capture",
+				"device": "mobile"
+			}
+		]
 	},
 	{
 		"id": "bivy-smartphone-blog-post",
@@ -51,7 +111,27 @@
 		"sites": [
 			"personal"
 		],
-		"order": 40
+		"order": 40,
+		"media": [
+			{
+				"src": "/portfolio-media/captures/bivy-smartphone-blog-post.jpg",
+				"alt": "Full-page picture of bivystick.com",
+				"kind": "capture",
+				"device": "desktop"
+			},
+			{
+				"src": "/portfolio-media/captures/bivy-smartphone-blog-post-tablet.jpg",
+				"alt": "Full-page picture of bivystick.com on a tablet",
+				"kind": "capture",
+				"device": "tablet"
+			},
+			{
+				"src": "/portfolio-media/captures/bivy-smartphone-blog-post-mobile.jpg",
+				"alt": "Full-page picture of bivystick.com on a phone",
+				"kind": "capture",
+				"device": "mobile"
+			}
+		]
 	},
 	{
 		"id": "bivy-social-post",
