@@ -20,9 +20,17 @@ interface Props {
 	/** one line under the title */
 	line?: string;
 	hats: CareerHat[];
+	/**
+	 * PREVIEW ONLY: a smaller photo and a shorter panel, for Tony to compare
+	 * (85, 75 or 65, percent of the photo's full size). Leave out for the
+	 * full-size section. Each size needs its own `id` so ids stay unique.
+	 */
+	size?: 85 | 75 | 65;
+	id?: string;
 }
 
-const { title, label, line, hats } = Astro.props;
+const { title, label, line, hats, size, id = "hats" } = Astro.props;
+const sfx = id === "hats" ? "" : `-${id}`;
 const first = hats[0];
 // the photo is drawn at twice the card's width (cropped to head and shoulders)
 const sizes = "(min-width: 520px) 840px, 180vw";
@@ -48,13 +56,13 @@ const icons: Record<string, string> = {
 ---
 
 <section
-	id="hats"
-	class="ch"
-	aria-labelledby="hats-h"
+	id={id}
+	class:list={["ch", size && `ch--s${size}`]}
+	aria-labelledby={`hats-h${sfx}`}
 	data-career-hats
 	style={`--hat-ink: ${first.ink}; --hat-tint: ${first.tint}; --hat-deep: ${first.deep}`}
 >
-	<h2 id="hats-h" class="ch-title">{title}</h2>
+	<h2 id={`hats-h${sfx}`} class="ch-title">{title}</h2>
 	{line && <p class="ch-line">{line}</p>}
 
 	<div class="ch-tabbar">
@@ -66,10 +74,10 @@ const icons: Record<string, string> = {
 						<button
 							type="button"
 							role="tab"
-							id={`tab-${hat.key}`}
+							id={`tab-${hat.key}${sfx}`}
 							class="ch-tab"
 							aria-selected={index === 0 ? "true" : "false"}
-							aria-controls="hat-panel"
+							aria-controls={`hat-panel${sfx}`}
 							tabindex={index === 0 ? 0 : -1}
 							data-key={hat.key}
 							data-label={hat.label}
@@ -102,10 +110,10 @@ const icons: Record<string, string> = {
 	</div>
 
 	<div
-		id="hat-panel"
+		id={`hat-panel${sfx}`}
 		class="ch-body"
 		role="tabpanel"
-		aria-labelledby={`tab-${first.key}`}
+		aria-labelledby={`tab-${first.key}${sfx}`}
 	>
 		<div class="ch-panel" data-hat-flight-area>
 			<div class="ch-steps">
@@ -574,6 +582,37 @@ const icons: Record<string, string> = {
 	}
 
 	/* ---- small screens ---- */
+	/* ---- PREVIEW ONLY: smaller photo, shorter panel (size prop) ---- */
+	.ch--s85 .ch-photo,
+	.ch--s85 .ch-deck { max-width: 357px; }
+	.ch--s85 .ch-photo { flex-basis: 238px; }
+	.ch--s85 .ch-deck { padding-top: 34px; }
+	.ch--s85 .ch-panel { padding: 28px 48px; gap: 28px 48px; }
+	.ch--s85 .ch-say { padding-top: 34px; }
+	.ch--s85 .ch-word { font-size: clamp(60px, 7vw, 104px); }
+	.ch--s85 .ch-headline { margin-top: 14px; font-size: clamp(24px, 2.3vw, 30px); }
+	.ch--s85 .ch-sub { font-size: 17px; }
+
+	.ch--s75 .ch-photo,
+	.ch--s75 .ch-deck { max-width: 315px; }
+	.ch--s75 .ch-photo { flex-basis: 210px; }
+	.ch--s75 .ch-deck { padding-top: 30px; }
+	.ch--s75 .ch-panel { padding: 24px 44px; gap: 24px 44px; }
+	.ch--s75 .ch-say { padding-top: 30px; }
+	.ch--s75 .ch-word { font-size: clamp(56px, 6.2vw, 92px); }
+	.ch--s75 .ch-headline { margin-top: 12px; font-size: clamp(22px, 2.1vw, 28px); }
+	.ch--s75 .ch-sub { margin-top: 10px; font-size: 16px; }
+
+	.ch--s65 .ch-photo,
+	.ch--s65 .ch-deck { max-width: 273px; }
+	.ch--s65 .ch-photo { flex-basis: 182px; }
+	.ch--s65 .ch-deck { padding-top: 26px; }
+	.ch--s65 .ch-panel { padding: 20px 40px; gap: 20px 40px; }
+	.ch--s65 .ch-say { padding-top: 24px; }
+	.ch--s65 .ch-word { font-size: clamp(52px, 5.4vw, 80px); }
+	.ch--s65 .ch-headline { margin-top: 10px; font-size: clamp(21px, 1.9vw, 25px); }
+	.ch--s65 .ch-sub { margin-top: 8px; font-size: 16px; }
+
 	@media (max-width: 640px) {
 		.ch {
 			padding: 8px 20px 72px;
