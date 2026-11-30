@@ -304,7 +304,14 @@ const note = (entry: PortfolioEntry) => {
 	/* ---- the hat's story: a white card, then more of what I did ---- */
 	.cw-story {
 		--cw-ink: var(--story-ink);
-		padding-top: 8px;
+		/* inset to the green panel's padding, so the list lines up with its three columns */
+		padding: 8px 42px 0;
+	}
+
+	@media (max-width: 640px) {
+		.cw-story {
+			padding-inline: 24px;
+		}
 	}
 
 	:global(.dark) .cw-story {

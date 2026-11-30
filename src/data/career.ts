@@ -191,7 +191,7 @@ const bivy: Career = {
 			},
 			list: {
 				word: "Products",
-				rest: "ready for a global launch.",
+				rest: "ready for a global launch",
 				items: [
 					{
 						title: "One launch story for every team",
@@ -281,7 +281,7 @@ const bivy: Career = {
 			},
 			list: {
 				word: "Marketing",
-				rest: "that drives growth.",
+				rest: "that drives growth",
 				items: [
 					{
 						title: "A yearly budget, managed end to end",
@@ -359,7 +359,7 @@ const bivy: Career = {
 			},
 			list: {
 				word: "Projects",
-				rest: "that get the details right.",
+				rest: "that get the details right",
 				items: [
 					{
 						title: "Launches across the whole product",
@@ -430,7 +430,7 @@ const bivy: Career = {
 			},
 			list: {
 				word: "Operations",
-				rest: "that scale for less.",
+				rest: "that scale for less",
 				items: [
 					{
 						title: "Launches that matched the stock",
